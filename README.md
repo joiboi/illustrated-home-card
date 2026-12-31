@@ -34,7 +34,7 @@ Give your devices areas in **Settings > Areas** first. The card then:
 - **Picks a drawing from the area's name or icon.** Supported kinds are living, dining, kitchen, bedroom, study, bathroom, entrance and balcony or garden. Anything else gets a plain room. Names are matched in English.
 - **Finds the devices in each area:** lights, a fan, an air purifier, climate, a TV, speakers, a robot vacuum, motion, temperature, humidity and PM2.5. A switch counts as a light or fan if its name says so.
 - **Prefers devices that are working,** and picks one of each kind except lights and motion, which it combines.
-- **Skips** areas with nothing to show, hidden entities and TVs or speakers that are unavailable.
+- **Skips** areas with nothing to show, hidden entities and speakers that are unavailable. TVs stay, because many go offline when switched off.
 - **Finds the front door** by its name if it has no area.
 - **Updates itself** when you add, move or rename devices.
 
@@ -86,7 +86,7 @@ The drawings are `living`, `dining`, `bedroom`, `kitchen`, `study`, `entrance`, 
 | `motion` | living, bedroom | Shows a person. |
 | `music` | living, kitchen | Shows notes while playing. |
 | `speaker` | all | Button that opens the speaker's controls. |
-| `tv` | all | Tap for controls. The living room draws the screen; other rooms get a button. |
+| `tv` | all | Tap for controls. The living room and bedroom draw the screen; other rooms get a button. |
 | `vacuum` | all | Button. The dock is drawn in the study, and the robot roams the living room while cleaning. |
 | `door` | entrance | Opens and closes the door. |
 

@@ -1,6 +1,6 @@
 /* Illustrated Home Card: rooms drawn as a doll's house, driven by live Home Assistant states. */
 (()=>{
-const VERSION='1.1.0';
+const VERSION='1.1.1';
 const R=(x,y,w,h,f,rx=0,o='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${f}" ${o}/>`;
 const C=(x,y,r,f,o='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${o}/>`;
 const P=(d,f,o='')=>`<path d="${d}" fill="${f}" ${o}/>`;
@@ -46,6 +46,8 @@ const SCENES={
   +R(120,122,188,90,'#8f7296',14)+R(136,146,72,32,'#f6ecf6',9)+R(220,146,72,32,'#f6ecf6',9)
   +G('someone',C(172,158,13,'#d99a76')+P('M159 155q2 -14 14 -13q12 0 12 13q-14 -6 -26 0z','#3b2723')+`<text x="190" y="136" font-size="16" fill="#5b4270">z z</text>`)
   +R(114,172,200,12,'#f6ecf6',5)+R(116,182,196,36,'#ad87b5',8)+R(124,217,8,6,'#8f7296')+R(296,217,8,6,'#8f7296')
+  +G('tvset',C(405,124,38,'#dfeaff','class="tvglow"')+R(374,104,62,40,'#5b4270',4)+R(377,107,56,34,'#352a35',2)
+   +G('screen',R(377,107,56,34,'#a9d0f0',2)+C(420,115,4.5,'#fff0c9')+P('M377 128q15 -13 29 -2t27 -4v17q0 2 -2 2h-52q-2 0 -2 -2z','#4a7fb5')))
   +R(62,182,38,40,'#8f7296',4)+R(332,182,38,40,'#8f7296',4)+lamp(80,144,'#fbf0dc','#7d6291')+lamp(352,144,'#fbf0dc','#7d6291')
   +G('pur',R(390,170,32,52,'#fdfaf4',9)+C(406,185,8,'#cfd6dd')+C(406,185,3,'#8c98a5')+R(397,202,18,3,'#d7dbe0',1)+R(397,208,18,3,'#d7dbe0',1)+G('puff',L('M398 160q5 -7 0 -14M412 160q5 -7 0 -14','#fff',3))),
  study:()=>win(30,66,100,72,'#d9ebe5')+fan(212,'#2b5f58')+glow(74,146,46)
@@ -66,6 +68,8 @@ const W={dining:290,other:280,living:460,kitchen:280,entrance:170,balcony:276,be
 const COL={dining:['#d9d9ab','#b5b872'],other:['#ddcdbb','#bfa88f'],living:['#e79a90','#cd7f77'],kitchen:['#86b5d8','#689bbf'],entrance:['#f0ab46','#d6912f'],balcony:['#8fc3a3','#71a685'],bedroom:['#e0cfdf','#c1a3c8'],study:['#7dafa7','#5f9189'],bathroom:['#93cad8','#73b0bf']};
 const NAME={dining:'Dining',other:'Room',living:'Living',kitchen:'Kitchen',entrance:'Entrance',balcony:'Balcony',bedroom:'Bedroom',study:'Study',bathroom:'Bathroom'};
 const BTN=[['ac','mdi:air-conditioner','AC'],['purifier','mdi:air-purifier','Air purifier'],['fan','mdi:ceiling-fan','Fan'],['light','mdi:lightbulb-outline','Light'],['vacuum','mdi:robot-vacuum','Robot vacuum'],['speaker','mdi:speaker','Speaker'],['tv','mdi:television','TV']];
+/* Where the TV can be tapped in rooms that draw one; other rooms get a button. */
+const TV={living:[300,110,124,82],bedroom:[366,96,74,56]};
 const TOGGLE=['light','fan','purifier'];
 
 /* ---------- Automatic setup: turn Home Assistant areas and devices into rooms ---------- */
@@ -115,7 +119,8 @@ function discover(h){
    fan:best(fans.filter(x=>!isPur(x)).concat(wallFans),x=>/ceiling/.test(x.name)?2:/\bfan\b/.test(x.name)?1:0),
    purifier:best(fans.filter(isPur)),
    ac:best(of('climate'),x=>(list(x.a.hvac_modes).includes('cool')?2:0)+(x.a.current_temperature!=null?1:0)),
-   tv:best(of('media_player',x=>isTv(x)&&!x.dead),x=>x.dc=='tv'?1:0),
+   /* Many TVs drop off the network when switched off, so an unavailable one still counts. */
+   tv:best(of('media_player',isTv),x=>x.dc=='tv'?1:0),
    speaker:best(of('media_player',x=>!isTv(x)&&!x.dead),x=>x.dc=='speaker'?1:0),
    music:of('media_player',x=>!isTv(x)&&!x.dead).map(x=>x.id),
    motion:of('binary_sensor',x=>['motion','occupancy','presence'].includes(x.dc)).map(x=>x.id),
@@ -182,7 +187,7 @@ const CSS=`
 .btn ha-icon{--mdc-icon-size:max(21px,calc(25/var(--w)*100cqw));display:flex}
 .btn.on{background:#ffdc78}.btn.na{opacity:.4}
 .hit{cursor:pointer}
-.no-fan .fan,.no-ac .ac,.no-purifier .pur,.no-vacuum .dock{display:none}
+.no-fan .fan,.no-ac .ac,.no-purifier .pur,.no-vacuum .dock,.no-tv .tvset{display:none}
 .blades{animation:spin .5s linear infinite;animation-play-state:paused}.fan-on .blades{animation-play-state:running}
 @keyframes spin{0%{transform:scaleX(1)}50%{transform:scaleX(.15)}100%{transform:scaleX(1)}}
 .glow,.tvglow{opacity:0;transition:opacity .6s}.light-on .glow{opacity:.55}.tv-on .tvglow{opacity:.35}
@@ -253,11 +258,11 @@ class IllustratedHomeCard extends HTMLElement{
   const room=k=>{
    const o=this._room(k),z=o.scene,name=esc(o.name),info=list(o.temperature||o.door||o.pm25||o.humidity||(z=='balcony'&&c.weather))[0];
    const heatOnly=o.ac&&this._s(o.ac)&&!list(this._s(o.ac).attributes.hvac_modes||'cool').includes('cool');
-   const none=['fan','ac','purifier','vacuum'].filter(t=>!list(o[t]).length||(t=='ac'&&heatOnly)).map(t=>'no-'+t).join(' ');
+   const none=['fan','ac','purifier','vacuum','tv'].filter(t=>!list(o[t]).length||(t=='ac'&&heatOnly)).map(t=>'no-'+t).join(' ');
    /* Keep only as many buttons as fit, dropping the least used first. */
-   const fit=Math.floor((W[z]-8)/61),keep=['light','fan','ac','purifier','vacuum','speaker','tv'].filter(t=>list(o[t]).length&&!(z=='living'&&t=='tv')).slice(0,fit);
+   const fit=Math.floor((W[z]-8)/61),keep=['light','fan','ac','purifier','vacuum','speaker','tv'].filter(t=>list(o[t]).length&&!(TV[z]&&t=='tv')).slice(0,fit);
    return `<div class="room s-${z} ${list(o.light).length?'has-light':''} ${none}" data-r="${esc(k)}" style="flex:${W[z]} ${W[z]} 0;aspect-ratio:${W[z]}/276;--w:${W[z]};background:linear-gradient(${COL[z][0]} 80.4%,${COL[z][1]} 80.4%)"><svg viewBox="0 0 ${W[z]} 276" aria-hidden="true">${SCENES[z]()}</svg><div class="dim"></div>`
-   +(z=='living'&&o.tv?`<svg viewBox="0 0 460 276" style="pointer-events:none"><rect class="hit" data-more="${esc(o.tv)}" tabindex="0" role="button" aria-label="TV" x="300" y="110" width="124" height="82" fill="transparent" style="pointer-events:all"/></svg>`:'')
+   +(TV[z]&&o.tv?`<svg viewBox="0 0 ${W[z]} 276" style="pointer-events:none"><rect class="hit" data-more="${esc(o.tv)}" tabindex="0" role="button" aria-label="${name} TV" x="${TV[z][0]}" y="${TV[z][1]}" width="${TV[z][2]}" height="${TV[z][3]}" fill="transparent" style="pointer-events:all"/></svg>`:'')
    +`<div class="name">${name}</div>`+(info?`<button class="temp ${z=='entrance'?'low':''}" data-more="${esc(info)}"></button>`:'')
    +`<div class="btns">${BTN.filter(b=>keep.includes(b[0])).map(([t,i,n])=>{if(t=='ac'&&heatOnly){i='mdi:thermostat';n='Heating'}return `<button class="btn" data-t="${t}" data-e="${esc(list(o[t]).join(','))}" aria-label="${name} ${n}" title="${n}"><ha-icon icon="${i}"></ha-icon></button>`}).join('')}</div></div>`};
   const widest=Math.max(...rows.map(r=>r.reduce((t,k)=>t+W[this._room(k).scene],0)));
