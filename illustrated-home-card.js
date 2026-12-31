@@ -115,9 +115,9 @@ function discover(h){
    fan:best(fans.filter(x=>!isPur(x)).concat(wallFans),x=>/ceiling/.test(x.name)?2:/\bfan\b/.test(x.name)?1:0),
    purifier:best(fans.filter(isPur)),
    ac:best(of('climate'),x=>(list(x.a.hvac_modes).includes('cool')?2:0)+(x.a.current_temperature!=null?1:0)),
-   tv:best(of('media_player',isTv),x=>x.dc=='tv'?1:0),
-   speaker:best(of('media_player',x=>!isTv(x)),x=>x.dc=='speaker'?1:0),
-   music:of('media_player',x=>!isTv(x)).map(x=>x.id),
+   tv:best(of('media_player',x=>isTv(x)&&!x.dead),x=>x.dc=='tv'?1:0),
+   speaker:best(of('media_player',x=>!isTv(x)&&!x.dead),x=>x.dc=='speaker'?1:0),
+   music:of('media_player',x=>!isTv(x)&&!x.dead).map(x=>x.id),
    motion:of('binary_sensor',x=>['motion','occupancy','presence'].includes(x.dc)).map(x=>x.id),
    temperature:temp,humidity:area.humidity_entity_id||best(hums,x=>x.dev===tDev?1:0),
    pm25:best(of('sensor',x=>x.dc=='pm25')),vacuum:best(of('vacuum'))};
@@ -146,7 +146,7 @@ const CSS=`
 .page{position:relative;min-height:calc(100vh - var(--header-height,56px));padding:clamp(12px,2vw,32px);color:var(--ink);background:linear-gradient(var(--s1),var(--s2) 45%);--s1:#d6e5e3;--s2:#dbdcd0;overflow:hidden;font-family:Figtree,"Avenir Next",Avenir,Nunito,Roboto,sans-serif;display:flex;flex-direction:column;justify-content:center;transition:color 1s}
 .dusk{--s1:#f0b98f;--s2:#d9b3ac;--glass:#f3bd8e;--pane:#ffe49a}
 .night{--s1:#18223c;--s2:#333a58;--ink:#f4eee2;--glass:#2b3a63;--pane:#ffe49a}
-.wrap{position:relative;width:100%;max-width:calc((100vh - var(--header-height,56px) - 60px)*1.62);margin:0 auto;container-type:inline-size}
+.wrap{position:relative;width:100%;max-width:calc((100vh - var(--header-height,56px) - 60px)*1.62*var(--fill,1));margin:0 auto;container-type:inline-size}
 .narrow .wrap{max-width:620px}
 .hills{position:absolute;left:0;right:0;top:90px;width:100%;height:calc(100% - 90px);opacity:.12;pointer-events:none}
 .orb{position:absolute;top:10%;width:clamp(44px,6cqw,84px);aspect-ratio:1;border-radius:50%;background:#f5c45a;transform:translateX(-50%)}
@@ -261,11 +261,11 @@ class IllustratedHomeCard extends HTMLElement{
    +`<div class="name">${name}</div>`+(info?`<button class="temp ${z=='entrance'?'low':''}" data-more="${esc(info)}"></button>`:'')
    +`<div class="btns">${BTN.filter(b=>keep.includes(b[0])).map(([t,i,n])=>{if(t=='ac'&&heatOnly){i='mdi:thermostat';n='Heating'}return `<button class="btn" data-t="${t}" data-e="${esc(list(o[t]).join(','))}" aria-label="${name} ${n}" title="${n}"><ha-icon icon="${i}"></ha-icon></button>`}).join('')}</div></div>`};
   const widest=Math.max(...rows.map(r=>r.reduce((t,k)=>t+W[this._room(k).scene],0)));
-  this.shadowRoot.innerHTML=`<style>${CSS}</style><div class="page ${m}"><svg class="hills" viewBox="0 0 1200 800" preserveAspectRatio="none"><path d="M0 60Q200 0 420 50T860 40T1200 50V800H0z" fill="#7f9a90"/></svg><div class="wrap"><div class="orb"></div><div class="head"><div class="clock"></div><div class="date"></div><div class="right">`
+  this.shadowRoot.innerHTML=`<style>${CSS}</style><div class="page ${m}"><svg class="hills" viewBox="0 0 1200 800" preserveAspectRatio="none"><path d="M0 60Q200 0 420 50T860 40T1200 50V800H0z" fill="#7f9a90"/></svg><div class="wrap" style="--fill:${m=='wide'?Math.min(1,widest/1200):1}"><div class="orb"></div><div class="head"><div class="clock"></div><div class="date"></div><div class="right">`
    +(c.all_off?'<button class="stat" data-alloff><ha-icon icon="mdi:power"></ha-icon><span>All off</span></button>':'')
    +(door?`<button class="stat" data-more="${esc(door)}"><ha-icon class="di"></ha-icon><span class="dl"></span></button>`:'')
    +(chart?`<button class="stat" data-more="${esc(chart)}"><svg viewBox="0 0 120 34" class="sp"></svg><span class="tl"></span></button>`:'')
-   +`</div></div><div class="house" style="${m=='wide'&&widest<1000?`width:${widest/12}%;margin:0 auto`:''}">${rows.map(r=>`<div class="row">${r.map(room).join('')}</div>`).join('')}</div></div></div>`;
+   +`</div></div><div class="house">${rows.map(r=>`<div class="row">${r.map(room).join('')}</div>`).join('')}</div></div></div>`;
   const q=s=>this.shadowRoot.querySelectorAll(s);
   q('[data-more]').forEach(e=>{e.addEventListener('click',()=>this._more(e.dataset.more));if(e.tagName=='rect')e.addEventListener('keydown',v=>{if(v.key=='Enter'||v.key==' '){v.preventDefault();this._more(e.dataset.more)}})});
   q('.btn').forEach(b=>{let t,held;b.addEventListener('pointerdown',()=>{held=false;t=setTimeout(()=>{held=true;this._more(b.dataset.e.split(',')[0])},550)});['pointerup','pointerleave','pointercancel'].forEach(v=>b.addEventListener(v,()=>clearTimeout(t)));b.addEventListener('contextmenu',v=>v.preventDefault());b.addEventListener('click',()=>{if(held){held=false;return}this._tap(b.dataset.t,b.dataset.e)})});
