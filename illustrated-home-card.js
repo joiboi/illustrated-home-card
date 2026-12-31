@@ -1,6 +1,6 @@
 /* Illustrated Home Card: rooms drawn as a doll's house, driven by live Home Assistant states. */
 (()=>{
-const VERSION='1.4.0';
+const VERSION='1.4.1';
 const R=(x,y,w,h,f,rx=0,o='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${f}" ${o}/>`;
 const C=(x,y,r,f,o='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${o}/>`;
 const P=(d,f,o='')=>`<path d="${d}" fill="${f}" ${o}/>`;
@@ -352,7 +352,7 @@ class IllustratedHomeCard extends HTMLElement{
    const heatOnly=o.ac&&this._s(o.ac)&&!list(this._s(o.ac).attributes.hvac_modes||'cool').includes('cool');
    const none=['light','fan','ac','purifier','vacuum','tv','speaker','camera'].filter(t=>!list(o[t]).length||(t=='ac'&&heatOnly)).map(t=>'no-'+t).join(' ');
    const keep=this._buttons(k),open=list(o.camera).length&&[...OPEN,'entrance'].includes(z);
-   return `<div class="room s-${z} ${list(o.light).length?'has-light':''} ${none}" data-r="${esc(k)}" style="flex:${W[z]} ${W[z]} 0;aspect-ratio:${W[z]}/276;--w:${W[z]};background:linear-gradient(${wall[0]} 80.4%,${wall[1]} 80.4%)"><svg viewBox="0 0 ${W[z]} 276" aria-hidden="true">${z=='bedroom'?DECOR[v%4]():''}${look(z,v,SCENES[z]()+PROPS[z]())}${cctv(z=='entrance'?142:W[z]-36,62)}</svg><div class="dim"></div>`
+   return `<div class="room s-${z} ${list(o.light).length?'has-light':''} ${none}" data-r="${esc(k)}" style="flex:${W[z]} ${W[z]} 0;aspect-ratio:${W[z]}/276;--w:${W[z]};background:linear-gradient(${wall[0]} 80.4%,${wall[1]} 80.4%)"><svg viewBox="0 0 ${W[z]} 276" aria-hidden="true">${z=='bedroom'?DECOR[v%4]():''}${look(z,v,SCENES[z]()+PROPS[z]())}${z=='entrance'?cctv(142,62):cctv(W[z]-36,88)}</svg><div class="dim"></div>`
    +(TV[z]&&o.tv?`<svg viewBox="0 0 ${W[z]} 276" style="pointer-events:none"><rect class="hit" data-more="${esc(o.tv)}" tabindex="0" role="button" aria-label="${name} TV" x="${TV[z][0]}" y="${TV[z][1]}" width="${TV[z][2]}" height="${TV[z][3]}" fill="transparent" style="pointer-events:all"/></svg>`:'')
    +(open?`<svg viewBox="0 0 ${W[z]} 276" style="pointer-events:none"><rect class="hit" data-cams="${esc(k)}" tabindex="0" role="button" aria-label="${name} cameras" x="0" y="44" width="${W[z]}" height="174" fill="transparent" style="pointer-events:all"/></svg>`:'')
    +`<div class="name">${name}</div>`+(info?`<button class="temp ${z=='entrance'?'low':''}" data-more="${esc(info)}"></button>`:'')
