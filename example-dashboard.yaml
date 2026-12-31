@@ -1,0 +1,44 @@
+# Every entity below is a placeholder. Replace each one with your own, or delete the line.
+views:
+  - title: My Home
+    path: home
+    type: panel
+    cards:
+      - type: custom:illustrated-home-card
+        weather: weather.home
+        all_off: script.all_off
+        history_sensor: sensor.living_room_temperature
+        history_name: Living
+        rooms:
+          living:
+            light: light.living_room
+            fan: fan.living_room
+            ac: climate.living_room
+            purifier: fan.living_room_purifier
+            tv: media_player.living_room_tv
+            music: media_player.living_room_speaker
+            motion: binary_sensor.living_room_motion
+            temperature: sensor.living_room_temperature
+            humidity: sensor.living_room_humidity
+          bedroom:
+            light: light.bedroom
+            fan: fan.bedroom
+            ac: climate.bedroom
+            purifier: fan.bedroom_purifier
+            motion: binary_sensor.bedroom_occupancy
+            temperature: sensor.bedroom_temperature
+            humidity: sensor.bedroom_humidity
+          kitchen:
+            light: light.kitchen
+            speaker: media_player.kitchen_speaker
+            music: media_player.kitchen_speaker
+          study:
+            light: light.study
+            fan: fan.study
+            vacuum: vacuum.robot
+          entrance:
+            door: binary_sensor.front_door
+          balcony:
+            pm25: sensor.outdoor_pm25
+          bathroom:
+            light: light.bathroom
