@@ -1,6 +1,6 @@
 /* Illustrated Home Card: rooms drawn as a doll's house, driven by live Home Assistant states. */
 (()=>{
-const VERSION='1.4.1';
+const VERSION='1.4.2';
 const R=(x,y,w,h,f,rx=0,o='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${f}" ${o}/>`;
 const C=(x,y,r,f,o='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${o}/>`;
 const P=(d,f,o='')=>`<path d="${d}" fill="${f}" ${o}/>`;
@@ -292,7 +292,7 @@ const CSS=`
 .cgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:12px}
 .cshot{position:relative;aspect-ratio:16/9;background:#2b3145;overflow:hidden}.cshot img{width:100%;height:100%;object-fit:cover;display:block}.cshot img:not([src]){visibility:hidden}
 .cshot span{position:absolute;left:10px;bottom:10px;background:rgba(0,0,0,.6);padding:4px 10px;border-radius:8px;font-size:15px}
-.cshot.off::after{content:"No picture";position:absolute;inset:0;display:grid;place-items:center;opacity:.75}
+.cshot.load::after{content:"Loading"}.cshot.off::after{content:"No picture"}.cshot:is(.load,.off)::after{position:absolute;inset:0;display:grid;place-items:center;opacity:.75}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}`;
 
 class IllustratedHomeCard extends HTMLElement{
@@ -386,17 +386,22 @@ class IllustratedHomeCard extends HTMLElement{
   if(ids.length<2)return this._more(ids[0]);
   this._closeCams();
   const d=document.createElement('div');d.className='cams';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label',this._room(k).name+' cameras');
-  d.innerHTML=`<div class="cbar"><b>${esc(this._room(k).name)}</b><button class="cx" aria-label="Close"><ha-icon icon="mdi:close"></ha-icon></button></div><div class="cgrid">${ids.map(i=>`<button class="cshot" data-i="${esc(i)}"><img alt=""><span>${esc(String(this._s(i)?.attributes.friendly_name||i).replace(/_/g,' '))}</span></button>`).join('')}</div>`;
+  d.innerHTML=`<div class="cbar"><b>${esc(this._room(k).name)}</b><button class="cx" aria-label="Close"><ha-icon icon="mdi:close"></ha-icon></button></div><div class="cgrid">${ids.map(i=>`<button class="cshot load" data-i="${esc(i)}"><img alt=""><span>${esc(String(this._s(i)?.attributes.friendly_name||i).replace(/_/g,' '))}</span></button>`).join('')}</div>`;
   root.append(d);
-  const load=()=>d.querySelectorAll('.cshot').forEach(b=>{const src=this._s(b.dataset.i)?.attributes.entity_picture,im=b.querySelector('img');if(!src){b.classList.add('off');return}if(im.dataset.busy)return;im.dataset.busy=1;const n=new Image();n.onload=()=>{im.src=n.src;delete im.dataset.busy;b.classList.remove('off')};n.onerror=()=>{delete im.dataset.busy;if(!im.src)b.classList.add('off')};n.src=src+(src.includes('?')?'&':'?')+'t='+Date.now()});
-  load();this._ct=setInterval(()=>{if(!document.hidden)load()},5000);
+  /* One picture at a time: many cameras can't answer several requests at once. */
+  const wait=ms=>new Promise(f=>setTimeout(f,ms)),load=b=>new Promise(f=>{
+   const src=this._s(b.dataset.i)?.attributes.entity_picture,im=b.querySelector('img');
+   if(!src){b.classList.add('off');return f()}
+   const n=new Image(),end=ok=>{clearTimeout(t);if(ok){im.src=n.src;b.classList.remove('off')}else if(!im.src)b.classList.add('off');b.classList.remove('load');f()},t=setTimeout(()=>end(false),20000);
+   n.onload=()=>end(true);n.onerror=()=>end(false);n.src=src+(src.includes('?')?'&':'?')+'t='+Date.now()});
+  (async()=>{while(d.isConnected){const t=Date.now();for(const b of d.querySelectorAll('.cshot')){if(!d.isConnected)return;if(!document.hidden)await load(b)}await wait(Math.max(1000,5000-Date.now()+t))}})();
   const close=()=>{this._closeCams();back?.focus?.()};
   d.addEventListener('click',e=>{const b=e.target.closest('.cshot');if(b)this._more(b.dataset.i);else if(e.target===d||e.target.closest('.cx'))close()});
   d.addEventListener('keydown',e=>{if(e.key=='Escape'){e.stopPropagation();close()}
    if(e.key=='Tab'){const f=[...d.querySelectorAll('button')],i=f.indexOf(root.activeElement);e.preventDefault();f[(i+(e.shiftKey?-1:1)+f.length)%f.length].focus()}});
   d.querySelector('.cx').focus();
  }
- _closeCams(){clearInterval(this._ct);this.shadowRoot?.querySelector('.cams')?.remove()}
+ _closeCams(){this.shadowRoot?.querySelector('.cams')?.remove()}
  _allOff(){
   const c=this._r;if(typeof c.all_off=='string')return this._h.callService('homeassistant','turn_on',{entity_id:c.all_off});
   const of=t=>Object.values(c.rooms).flatMap(o=>list(o[t])),call=(d,ids)=>{ids=[...new Set(ids)].filter(i=>this._s(i)&&!DEAD.includes(this._s(i).state));if(ids.length)this._h.callService(d,'turn_off',{entity_id:ids})};

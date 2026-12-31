@@ -59,7 +59,7 @@ rooms:
 
 ## Cameras
 
-A room with cameras gets a camera button. In the entrance, balcony and garden you can also tap the drawing. One camera opens straight away. Several open as a grid of still pictures that refresh every five seconds, and tapping one opens its live view. To choose the cameras yourself:
+A room with cameras gets a camera button. In the entrance, balcony and garden you can also tap the drawing. One camera opens straight away. Several open as a grid of still pictures that load one after another and keep refreshing. Tap one for its live view. To choose the cameras yourself:
 
 ```yaml
 rooms:
