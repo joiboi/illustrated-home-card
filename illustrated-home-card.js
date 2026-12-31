@@ -1,6 +1,6 @@
 /* Illustrated Home Card: rooms drawn as a doll's house, driven by live Home Assistant states. */
 (()=>{
-const VERSION='1.3.0';
+const VERSION='1.3.1';
 const R=(x,y,w,h,f,rx=0,o='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${f}" ${o}/>`;
 const C=(x,y,r,f,o='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${o}/>`;
 const P=(d,f,o='')=>`<path d="${d}" fill="${f}" ${o}/>`;
@@ -116,7 +116,7 @@ function discover(h){
   const area=h.areas[aid],scene=kindOf(area),of=(d,f=()=>true)=>xs.filter(x=>x.domain==d&&f(x));
   /* Working devices first, then the given preference, then by id so the choice is stable. */
   const best=(l,score=()=>0)=>[...l].sort((a,b)=>a.dead-b.dead||score(b)-score(a)||(a.id<b.id?-1:1))[0]?.id;
-  const minor=/indicator|\bled\b|status|backlight|night ?light|display|screen/;
+  const minor=/\bir\b|infrared|indicator|\bled\b|status|backlight|night ?light|display|screen/;
   let lights=of('light',x=>!minor.test(x.name)).concat(of('switch',x=>/\b(lights?|lamps?)\b/.test(x.name)&&!minor.test(x.name)));
   const members=new Set(lights.flatMap(x=>list(x.a.entity_id)));
   lights=lights.filter(x=>!members.has(x.id));const live=lights.filter(x=>!x.dead);if(live.length)lights=live;
@@ -195,6 +195,7 @@ const CSS=`
 .dim{position:absolute;inset:0;background:#141a3a;opacity:0;pointer-events:none;transition:opacity .6s}
 .night .dim{opacity:.2}.night .has-light .dim{opacity:.42}.night .light-on .dim{opacity:0}
 .name{position:absolute;top:5.2%;left:calc(16/var(--w)*100cqw);font-weight:600;font-size:max(14px,calc(20/var(--w)*100cqw));line-height:1.2;pointer-events:none;max-width:72%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.s-entrance .name{max-width:88%}
 .empty{max-width:32em;margin:auto;text-align:center;font-size:20px;line-height:1.5}
 .temp{all:unset;position:absolute;top:5.2%;right:calc(12/var(--w)*100cqw);font-weight:600;font-size:max(14px,calc(20/var(--w)*100cqw));cursor:pointer;text-align:right}
 .temp.low{top:auto;bottom:4%;right:0;left:0;text-align:center}
