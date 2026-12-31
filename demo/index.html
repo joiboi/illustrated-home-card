@@ -77,10 +77,10 @@ Object.values(config.rooms).forEach(r=>Object.values(r).flat().forEach(add));
 ['weather.home','script.all_off'].forEach(add);states['weather.home'].attributes={temperature:20};
 const areas={},entities={},devices={};
 if(auto){Object.keys(states).forEach(k=>delete states[k]);
- HOME.forEach(([a,name,icon,es])=>{if(a)areas[a]={area_id:a,name,icon};es.forEach(([id,n,state,at,ex])=>{states[id]={entity_id:id,state,attributes:{friendly_name:n,...at}};entities[id]={entity_id:id,area_id:a,...ex}})})}
+ HOME.forEach(([a,name,icon,es])=>{if(a)areas[a]={area_id:a,name,icon,floor_id:/bed|kids|bath/.test(a)?'up':'down'};es.forEach(([id,n,state,at,ex])=>{states[id]={entity_id:id,state,attributes:{friendly_name:n,...at}};entities[id]={entity_id:id,area_id:a,...ex}})})}
 const phase=new URLSearchParams(location.search).get('phase')||'day';
 const card=document.createElement('illustrated-home-card');
-const hass=()=>({states:{...states},areas,entities,devices,config:{time_zone:'UTC'},
+const hass=()=>({states:{...states},areas,floors:{up:{floor_id:'up',level:1},down:{floor_id:'down',level:0}},entities,devices,config:{time_zone:'UTC'},
  callService:async(d,s,{entity_id})=>{let ids=[].concat(entity_id);
   if(ids[0]==config.all_off){ids=Object.keys(states).filter(i=>/^(light|fan|climate)\./.test(i));s='turn_off'}
   ids.forEach(i=>states[i]={...states[i],state:s=='turn_off'?'off':'on'});card.hass=hass()},

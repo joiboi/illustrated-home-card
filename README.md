@@ -36,6 +36,7 @@ Give your devices areas in **Settings > Areas** first. The card then:
 - **Draws only what's there.** Lamps, fans, ACs, TVs, speakers, purifiers and the robot's dock appear in a room when it has that kind of device, and disappear when it doesn't.
 - **Prefers devices that are working,** and picks one of each kind except lights and motion, which it combines.
 - **Skips** areas with nothing to show, hidden entities and speakers that are unavailable. TVs stay, because many go offline when switched off.
+- **Stacks floors.** If your areas have floors, upstairs rooms are drawn above downstairs ones.
 - **Finds the front door** by its name if it has no area.
 - **Updates itself** when you add, remove, move or rename devices. If you set your own `layout`, add new rooms to it.
 

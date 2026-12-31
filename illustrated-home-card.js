@@ -1,6 +1,6 @@
 /* Illustrated Home Card: rooms drawn as a doll's house, driven by live Home Assistant states. */
 (()=>{
-const VERSION='1.2.0';
+const VERSION='1.3.0';
 const R=(x,y,w,h,f,rx=0,o='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${f}" ${o}/>`;
 const C=(x,y,r,f,o='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${o}/>`;
 const P=(d,f,o='')=>`<path d="${d}" fill="${f}" ${o}/>`;
@@ -95,7 +95,7 @@ const KIND=[
  ['bedroom',/bed|\bmaster\b|guest|\bkids?\b|child|nursery|sleep/],
  ['kitchen',/kitchen|pantry|cook|countertop|fridge/],
  ['dining',/dining|breakfast|silverware/],
- ['living',/living|lounge|family|sitting|\btv\b|media|theat|cinema|sofa|television/],
+ ['living',/living|lounge|family|entertain|sitting|\btv\b|media|theat|cinema|sofa|television/],
  ['study',/study|office|\bden\b|work ?room|library|desk/],
  ['balcony',/balcon|\bdeck\b|garden|patio|terrace|yard|outdoor|outside|porch|flower|tree/],
  ['entrance',/entr(y|ance)|hall|foyer|corridor|landing|front door|door/]];
@@ -126,9 +126,9 @@ function discover(h){
   const ambient=x=>!/cpu|gpu|chip|processor|thermal|battery|water|fridge|freezer|oven|internal|target|probe|board|soc\b|device temp/.test(x.name);
   const hums=of('sensor',x=>x.dc=='humidity'&&ambient(x)),humDev=new Set(hums.map(x=>x.dev));
   const temp=area.temperature_entity_id||best(of('sensor',x=>x.dc=='temperature'&&ambient(x)),x=>(humDev.has(x.dev)?2:0)-(isPur(x)?1:0));
-  const tDev=info[temp]?.dev,isTv=x=>x.dc=='tv'||/\btv\b|television/.test(x.name);
+  const tDev=info[temp]?.dev,isTv=x=>x.dc=='tv'||/\btv\b|television/.test(x.name)||(x.dc!='speaker'&&/\btv\b|mitv|bravia|chromecast|webos|tizen|roku/.test(x.model));
   const door=best(xs.filter(frontDoor),x=>/front|main|entr/.test(x.name)?1:0);
-  const o={scene,name:area.name,
+  const o={scene,name:area.name,floor:h.floors?.[area.floor_id]?.level??undefined,
    light:lights.map(x=>x.id),
    fan:best(fans.filter(x=>!isPur(x)).concat(wallFans),x=>/ceiling/.test(x.name)?2:/\bfan\b/.test(x.name)?1:0),
    purifier:best(fans.filter(isPur)),
@@ -152,10 +152,16 @@ function discover(h){
  return{rooms,weather:['weather.home','weather.forecast_home'].find(i=>wx.includes(i))||wx.find(i=>!DEAD.includes(h.states[i].state))||wx[0]};
 }
 /* Fill rows of roughly equal width, keeping living spaces first. */
-function pack(keys,scene,narrow){
+function pack(keys,scene,narrow,floor=()=>undefined,one=false){
+ /* A home with several floors is stacked like the real one, unless a floor is too small to fill a row. */
+ const levels=[...new Set(keys.map(floor).filter(f=>f!==undefined))].sort((a,b)=>b-a);
+ if(levels.length>1){
+  const ground=levels.reduce((a,b)=>Math.abs(b)<Math.abs(a)?b:a),groups=levels.map(l=>keys.filter(k=>(floor(k)??ground)===l));
+  if(narrow||groups.every(g=>g.reduce((t,k)=>t+W[scene(k)],0)>=700))return groups.flatMap(g=>pack(g,scene,narrow,undefined,true));
+ }
  const ks=[...keys].sort((a,b)=>ORDER.indexOf(scene(a))-ORDER.indexOf(scene(b))),w=k=>W[scene(k)];
  if(narrow){const rows=[];let half=null;for(const k of ks){if(w(k)>400)rows.push([k]);else if(half){half.push(k);half=null}else rows.push(half=[k])}return rows}
- const sum=ks.reduce((t,k)=>t+w(k),0),n=Math.max(ks.length>3?2:1,Math.round(sum/1200)),rows=[...Array(n)].map(()=>[]),tot=Array(n).fill(0);
+ const sum=ks.reduce((t,k)=>t+w(k),0),n=Math.max(!one&&ks.length>3?2:1,Math.round(sum/1250)),rows=[...Array(n)].map(()=>[]),tot=Array(n).fill(0);
  for(const k of [...ks].sort((a,b)=>w(b)-w(a))){const i=tot.indexOf(Math.min(...tot));rows[i].push(k);tot[i]+=w(k)}
  return rows.map(r=>r.sort((a,b)=>ks.indexOf(a)-ks.indexOf(b))).sort((a,b)=>ks.indexOf(a[0])-ks.indexOf(b[0]));
 }
@@ -235,7 +241,7 @@ class IllustratedHomeCard extends HTMLElement{
  /* Works out the rooms to draw. Returns true when they changed. */
  _resolve(){
   const c=this._c,h=this._h;if(!c||!h)return false;
-  this._reg=[h.entities,h.devices,h.areas];
+  this._reg=[h.entities,h.devices,h.areas,h.floors];
   const auto=this._isAuto(),found=auto?discover(h):{rooms:{}},rooms={};
   for(const k of new Set([...Object.keys(found.rooms),...Object.keys(c.rooms||{})])){
    const mine=c.rooms?.[k];if(mine===false)continue;
@@ -248,7 +254,7 @@ class IllustratedHomeCard extends HTMLElement{
  }
  set hass(h){
   const first=!this._h;this._h=h;
-  const changed=!this._r||[h.entities,h.devices,h.areas].some((x,i)=>x!==this._reg[i]);
+  const changed=!this._r||[h.entities,h.devices,h.areas,h.floors].some((x,i)=>x!==this._reg[i]);
   if(changed&&this._resolve())return this._build();
   if(this._mode){this._update();if(first){this._tick();this._hist()}}
  }
@@ -262,7 +268,7 @@ class IllustratedHomeCard extends HTMLElement{
  _rows(m){
   const rooms=this._r.rooms,own=m=='wide'?this._c.layout:this._c.layout_narrow;
   if(own)return own.map(r=>list(r).filter(k=>rooms[k])).filter(r=>r.length);
-  return pack(Object.keys(rooms),k=>rooms[k].scene,m!='wide');
+  return pack(Object.keys(rooms),k=>rooms[k].scene,m!='wide',k=>rooms[k].floor);
  }
  _build(){
   const w=this.clientWidth;if(!w||!this._r)return;
@@ -279,8 +285,9 @@ class IllustratedHomeCard extends HTMLElement{
    +(TV[z]&&o.tv?`<svg viewBox="0 0 ${W[z]} 276" style="pointer-events:none"><rect class="hit" data-more="${esc(o.tv)}" tabindex="0" role="button" aria-label="${name} TV" x="${TV[z][0]}" y="${TV[z][1]}" width="${TV[z][2]}" height="${TV[z][3]}" fill="transparent" style="pointer-events:all"/></svg>`:'')
    +`<div class="name">${name}</div>`+(info?`<button class="temp ${z=='entrance'?'low':''}" data-more="${esc(info)}"></button>`:'')
    +`<div class="btns">${BTN.filter(b=>keep.includes(b[0])).map(([t,i,n])=>{if(t=='ac'&&heatOnly){i='mdi:thermostat';n='Heating'}return `<button class="btn" data-t="${t}" data-e="${esc(list(o[t]).join(','))}" aria-label="${name} ${n}" title="${n}"><ha-icon icon="${i}"></ha-icon></button>`}).join('')}</div></div>`};
-  const widest=Math.max(...rows.map(r=>r.reduce((t,k)=>t+W[this._room(k).scene],0)));
-  this.shadowRoot.innerHTML=`<style>${CSS}</style><div class="page ${m}"><svg class="hills" viewBox="0 0 1200 800" preserveAspectRatio="none"><path d="M0 60Q200 0 420 50T860 40T1200 50V800H0z" fill="#7f9a90"/></svg><div class="wrap" style="--fill:${m=='wide'?Math.min(1,widest/1200):1}"><div class="orb"></div><div class="head"><div class="clock"></div><div class="date"></div><div class="right">`
+  /* Shrink the house until every row fits on the screen. */
+  const fill=m=='wide'?Math.min(1,.46/rows.reduce((t,r)=>t+276/r.reduce((u,k)=>u+W[this._room(k).scene],0),0)):1;
+  this.shadowRoot.innerHTML=`<style>${CSS}</style><div class="page ${m}"><svg class="hills" viewBox="0 0 1200 800" preserveAspectRatio="none"><path d="M0 60Q200 0 420 50T860 40T1200 50V800H0z" fill="#7f9a90"/></svg><div class="wrap" style="--fill:${fill.toFixed(3)}"><div class="orb"></div><div class="head"><div class="clock"></div><div class="date"></div><div class="right">`
    +(c.all_off?'<button class="stat" data-alloff><ha-icon icon="mdi:power"></ha-icon><span>All off</span></button>':'')
    +(door?`<button class="stat" data-more="${esc(door)}"><ha-icon class="di"></ha-icon><span class="dl"></span></button>`:'')
    +(chart?`<button class="stat" data-more="${esc(chart)}"><svg viewBox="0 0 120 34" class="sp"></svg><span class="tl"></span></button>`:'')
