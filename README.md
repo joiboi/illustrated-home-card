@@ -1,131 +1,128 @@
+<div align="center">
+
 # Illustrated Home Card
 
-A Home Assistant dashboard card that draws your home as a doll's house. Lamps glow, fans spin, the TV lights up, the front door opens and the sky follows the sun, all from your live device states.
+**A Home Assistant dashboard card that draws your home as a doll's house. Lamps glow, fans spin, the TV lights up, the front door opens and the sky follows the sun, all from your live devices.**
 
-The original idea and design are by [u/spsneo on Reddit](https://www.reddit.com/r/homeassistant/comments/1yy52vm/dashboard_on_my_wall_panel_made_in_collaboration/).
+[![Home Assistant](https://img.shields.io/badge/Home%20Assistant-dashboard%20card-41BDF5?logo=homeassistant&logoColor=white)](https://www.home-assistant.io/)
+[![HACS](https://img.shields.io/badge/HACS-custom%20repository-41BDF5)](#quick-start)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Built with Claude](https://img.shields.io/badge/built%20with-Claude-D97757?logo=anthropic&logoColor=white)](#built-with-claude)
 
-![Day](images/day.png)
-![Night](images/night.png)
+<img src="images/day.png" alt="A doll's house of seven illustrated rooms in daylight, with a clock, weather and temperature chart above it" width="900">
 
-It also adapts to phones ([preview](images/phone.png)). All pictures use made-up data.
+<sub>Every picture here comes from the demo and shows made-up data.</sub>
 
-## Install
+</div>
 
-**HACS:** add this repository as a custom repository of type *Dashboard*, then download it.
+The original idea and design are by [u/spsneo on Reddit](https://www.reddit.com/r/homeassistant/comments/1yy52vm/dashboard_on_my_wall_panel_made_in_collaboration/). See [Credits](#credits).
 
-**By hand:**
-1. Copy `illustrated-home-card.js` to `/config/www/`.
-2. In **Settings > Dashboards > Resources**, add `/local/illustrated-home-card.js?v=1` as a JavaScript module. Raise the number after each update so browsers load the new file.
+## What you get
 
-Then add the card to a dashboard. It looks best alone in a `panel` view:
+| | |
+|---|---|
+| **Your rooms, drawn for you** | 13 drawings, from living room and kids' room to pantry and garden, picked from your Home Assistant areas |
+| **Only the devices you have** | Lamps, fans, ACs, TVs, speakers, air purifiers, cameras and the robot's dock appear when a room has one |
+| **Live details** | Lights glow, fans spin, the AC blows, music notes float, a person sits down when there's motion and the robot sets off to clean |
+| **Controls** | Tap to switch lights, fans and purifiers. Tap other devices for their controls. "All off" needs a second tap |
+| **Sky and weather** | Day, dusk and night follow the sun, and it rains outside when your weather says so |
+| **Cameras** | Tap the entrance, balcony or garden to see its cameras |
+| **Solar and battery** *(optional)* | Solar, grid and battery level at the top |
+| **Phones and wall panels** | Rooms rearrange to fit. Homes with several floors are stacked like the real one |
 
-```yaml
-type: custom:illustrated-home-card
+It is one JavaScript file. It needs no other cards, themes or helpers.
+
+<table>
+<tr>
+<td><img src="images/night.png" alt="The same house at night, with lit rooms glowing and dark rooms dimmed" width="440"></td>
+<td><img src="images/auto.png" alt="A larger home on two floors that the card set up by itself" width="440"></td>
+</tr>
+<tr><td align="center"><sub>Night</sub></td><td align="center"><sub>A two-floor home, set up automatically</sub></td></tr>
+<tr>
+<td align="center"><img src="images/phone.png" alt="The phone layout, with smaller rooms side by side" width="220"></td>
+<td><img src="images/cameras.png" alt="A grid of three camera pictures" width="440"></td>
+</tr>
+<tr><td align="center"><sub>Phone</sub></td><td align="center"><sub>Cameras</sub></td></tr>
+</table>
+
+## How it sets itself up
+
+```mermaid
+flowchart LR
+    A["Your areas and floors"] --> C["Pick a drawing<br/>for each room"]
+    B["Devices in each area"] --> D["Pick what to show<br/>light, fan, AC, TV..."]
+    C --> E["Arrange the rooms<br/>for the screen"]
+    D --> E
+    E --> F["Illustrated home"]
+    G["Your corrections<br/>(optional)"] --> C
+    G --> D
+    H["Live states"] --> F
 ```
 
-That's all it needs. The card draws your rooms from your Home Assistant areas and the devices in them.
+Add, remove or move a device in Home Assistant and the drawing follows. You can correct anything it gets wrong, or list every room yourself.
 
-To try it without Home Assistant, open `demo/index.html` in a browser. Add `?phase=night` or `?phase=dusk` to change the sky, or `?setup=auto` to see a home set up automatically.
+## Quick start
 
-## Automatic setup
+1. **Give your devices areas** in **Settings > Areas**. The card builds the rooms from these.
+2. **Install the card,** either way:
+   - **HACS:** add this repository as a custom repository of type *Dashboard*, then download it.
+   - **By hand:** copy `illustrated-home-card.js` to `/config/www/`. In **Settings > Dashboards > Resources**, add `/local/illustrated-home-card.js?v=1` as a JavaScript module.
+3. **Add it to a dashboard.** It looks best alone in a `panel` view:
 
-Give your devices areas in **Settings > Areas** first. The card then:
+   ```yaml
+   type: custom:illustrated-home-card
+   ```
 
-- **Picks a drawing from the area's name or icon.** Supported kinds are living, dining, kitchen, pantry, bedroom, kids' room, guest room, study, bathroom, entrance, balcony and garden. Anything else gets a plain room. Names are matched in English.
-- **Tells similar rooms apart.** Several bedrooms or living rooms each get their own colours, and bedrooms get different wall decoration.
-- **Finds the devices in each area:** lights, a fan, an air purifier, climate, a TV, speakers, a robot vacuum, cameras, motion, temperature, humidity and PM2.5. A switch counts as a light or fan if its name says so.
-- **Draws only what's there.** Lamps, fans, ACs, TVs, speakers, purifiers, cameras and the robot's dock appear in a room when it has that kind of device, and disappear when it doesn't.
-- **Prefers devices that are working,** and picks one of each kind except lights and motion, which it combines.
-- **Skips** areas with nothing to show, hidden entities and speakers that are unavailable. TVs stay, because many go offline when switched off.
-- **Stacks floors.** If your areas have floors, upstairs rooms are drawn above downstairs ones.
-- **Finds the front door** by its name if it has no area.
-- **Updates itself** when you add, remove, move or rename devices. If you set your own `layout`, add new rooms to it.
-
-"All off" turns off the lights, fans and climate shown on the card. Air purifiers stay on.
-
-To correct something, keep `auto: true` and list only the changes. Use the area ID as the room name:
+That's all it needs. To correct a room or add solar, list only the changes:
 
 ```yaml
 type: custom:illustrated-home-card
 auto: true
+energy:
+  solar: sensor.solar_power
+  grid: sensor.grid_power
+  battery_level: sensor.battery_level
 rooms:
   spare_room:
     scene: study          # use a different drawing
     name: Den
-  bedroom:
-    purifier: fan.bedroom_purifier
   garage: false           # hide this room
 ```
 
-## Cameras
+**Updating by hand:** replace the file, then raise the number after `?v=` so browsers load the new one.
 
-A room with cameras gets a camera button. In the entrance, balcony and garden you can also tap the drawing. One camera opens straight away. Several open as a grid of still pictures that load one after another and keep refreshing. Tap one for its live view. To choose the cameras yourself:
+**Every option is in [docs/SETUP.md](docs/SETUP.md).** If something looks wrong, try [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md).
 
-```yaml
-rooms:
-  garden:
-    camera: [camera.driveway, camera.back_yard]
+## Try it without Home Assistant
+
+Download this repository and open `demo/index.html` in a browser. Add `?setup=auto` to the address for a home that sets itself up, or `?phase=night` for the night sky.
+
+## What's in here
+
+```
+illustrated-home-card.js   the card
+example-dashboard.yaml     a dashboard with every room listed by hand
+demo/index.html            the card with made-up devices
+docs/SETUP.md              automatic setup, cameras, solar and every option
+docs/TROUBLESHOOTING.md    what you see, and what to check
+docs/DESIGN.md             why it works the way it does
+images/                    the pictures on this page
 ```
 
-## Solar and battery
+## Good to know
 
-Add `energy` to show power at the top. Use any of these, and tap one for its history:
+- Area names are matched in English. Other rooms get a plain drawing, which you can change with `scene`.
+- The card has been run in two homes, installed by hand. The HACS route hasn't been tested yet.
+- Your settings stay in your Home Assistant dashboard. Remove names, addresses and entity IDs you'd rather keep private before sharing them or a screenshot.
 
-```yaml
-energy:
-  solar: sensor.solar_power
-  grid: sensor.grid_power           # above zero means importing
-  battery_level: sensor.battery_level
-  # grid_invert: true               # if above zero means exporting
-```
+## Built with Claude
 
-Solar and grid need power sensors in W or kW, not energy in kWh. With `auto`, the temperature chart makes way for these unless you set `history_sensor`.
-
-## Manual setup
-
-If you list `rooms` without `auto: true`, only those rooms are drawn. See [example-dashboard.yaml](example-dashboard.yaml), where every entity is a placeholder.
-
-## Card options
-
-| Option | What it does |
-| --- | --- |
-| `auto` | Find rooms and devices automatically. On unless you list `rooms`. |
-| `rooms` | The rooms to show or correct; see below. |
-| `weather` | Weather entity for the header, the balcony and rain. |
-| `all_off` | Script or scene to run from the "All off" button, or `false` to hide it. The button needs a second tap. |
-| `history_sensor`, `history_name` | Temperature sensor for the small 24-hour chart, and its label. |
-| `energy` | Solar, grid and battery readings; see above. |
-| `layout`, `layout_narrow` | Rows of room names for wide and narrow screens, such as `[[living, kitchen], [bedroom, study]]`. A room left out of the list isn't shown. |
-| `phase` | Force `day`, `dusk` or `night`. By default it follows `sun.sun`. |
-
-## Rooms
-
-The drawings are `living`, `dining`, `bedroom`, `kids`, `guest`, `kitchen`, `pantry`, `study`, `entrance`, `balcony`, `garden`, `bathroom` and `other`. A room named after a drawing uses it. For any other name, such as a second bedroom, add `scene: bedroom`. Write `bathroom: {}` to show only the drawing.
-
-| Option | Works in | What it does |
-| --- | --- | --- |
-| `scene` | all | Chooses the drawing. |
-| `name` | all | Changes the label. |
-| `style` | living, bedroom | Picks the colours: 1 to 3 for living, 1 to 4 for bedroom. |
-| `camera` | all | Button for one camera or a list. |
-| `light` | all | Button, lamp and glow. A list works as one light. |
-| `fan` | all | Button and ceiling fan. Not drawn on the balcony, in the garden or in the entrance. |
-| `ac` | all | Button, AC unit and airflow. Not drawn on the balcony or in the garden. Heating without cooling gets a button only. |
-| `purifier` | all | Button and air purifier. Not drawn on the balcony or in the garden. |
-| `temperature`, `humidity`, `pm25` | all but entrance | Readings in the corner. |
-| `motion` | living, bedroom | Shows a person. |
-| `music` | all | Shows notes above the speaker while playing. |
-| `speaker` | all | Speaker, and a button for its controls. |
-| `tv` | all | Screen that lights up. Tap it, or its button in smaller rooms, for controls. Not drawn on the balcony or in the garden. |
-| `vacuum` | all | Button and dock. The robot roams the living room while cleaning. |
-| `door` | entrance | Opens and closes the door. |
-
-`light`, `fan` and `purifier` accept anything that can be toggled, including a `switch`. Tap to toggle, or hold for details. `motion` and `music` accept a list. If a small room has more buttons than fit, the last ones in this order are left out: light, camera, fan, AC, purifier, vacuum, speaker, TV.
+The drawings, code and guides were made with [Claude](https://claude.com/claude-code). If you change the card with an AI tool, give it [docs/DESIGN.md](docs/DESIGN.md) first.
 
 ## Credits
 
 Inspired by ["Dashboard on my wall panel - made in collaboration with Claude"](https://www.reddit.com/r/homeassistant/comments/1yy52vm/dashboard_on_my_wall_panel_made_in_collaboration/) by u/spsneo in r/homeassistant. The layout, look and moving details follow that design. The drawings and code here were written separately, with Claude, and this project isn't affiliated with u/spsneo. Icons in the demo are from [Material Design Icons](https://pictogrammers.com/library/mdi/) (Apache 2.0).
 
-## Licence
+## License
 
 [MIT](LICENSE)

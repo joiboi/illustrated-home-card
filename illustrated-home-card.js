@@ -1,6 +1,6 @@
 /* Illustrated Home Card: rooms drawn as a doll's house, driven by live Home Assistant states. */
 (()=>{
-const VERSION='1.4.2';
+const VERSION='1.4.3';
 const R=(x,y,w,h,f,rx=0,o='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${f}" ${o}/>`;
 const C=(x,y,r,f,o='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${o}/>`;
 const P=(d,f,o='')=>`<path d="${d}" fill="${f}" ${o}/>`;
@@ -289,7 +289,7 @@ const CSS=`
 .cbar{display:flex;justify-content:space-between;align-items:center;font-size:22px}
 .cx,.cshot{all:unset;cursor:pointer;border-radius:12px}.cx{width:48px;height:48px;display:grid;place-items:center;background:rgba(255,255,255,.14)}
 .cx:focus-visible,.cshot:focus-visible{outline:3px solid #ffdc78;outline-offset:2px}
-.cgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:12px}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,max(420px,30%)),1fr));gap:12px}
 .cshot{position:relative;aspect-ratio:16/9;background:#2b3145;overflow:hidden}.cshot img{width:100%;height:100%;object-fit:cover;display:block}.cshot img:not([src]){visibility:hidden}
 .cshot span{position:absolute;left:10px;bottom:10px;background:rgba(0,0,0,.6);padding:4px 10px;border-radius:8px;font-size:15px}
 .cshot.load::after{content:"Loading"}.cshot.off::after{content:"No picture"}.cshot:is(.load,.off)::after{position:absolute;inset:0;display:grid;place-items:center;opacity:.75}
