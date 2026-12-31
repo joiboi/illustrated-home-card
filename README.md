@@ -33,10 +33,11 @@ Give your devices areas in **Settings > Areas** first. The card then:
 
 - **Picks a drawing from the area's name or icon.** Supported kinds are living, dining, kitchen, bedroom, study, bathroom, entrance and balcony or garden. Anything else gets a plain room. Names are matched in English.
 - **Finds the devices in each area:** lights, a fan, an air purifier, climate, a TV, speakers, a robot vacuum, motion, temperature, humidity and PM2.5. A switch counts as a light or fan if its name says so.
+- **Draws only what's there.** Lamps, fans, ACs, TVs, speakers, purifiers and the robot's dock appear in a room when it has that kind of device, and disappear when it doesn't.
 - **Prefers devices that are working,** and picks one of each kind except lights and motion, which it combines.
 - **Skips** areas with nothing to show, hidden entities and speakers that are unavailable. TVs stay, because many go offline when switched off.
 - **Finds the front door** by its name if it has no area.
-- **Updates itself** when you add, move or rename devices.
+- **Updates itself** when you add, remove, move or rename devices. If you set your own `layout`, add new rooms to it.
 
 "All off" turns off the lights, fans and climate shown on the card. Air purifiers stay on.
 
@@ -78,16 +79,16 @@ The drawings are `living`, `dining`, `bedroom`, `kitchen`, `study`, `entrance`, 
 | --- | --- | --- |
 | `scene` | all | Chooses the drawing. |
 | `name` | all | Changes the label. |
-| `light` | all | Button and glow. A list works as one light. |
-| `fan` | all | Button. The fan is drawn in living, bedroom and study. |
-| `ac` | all | Button. Airflow is drawn in living and bedroom. |
-| `purifier` | all | Button. The purifier is drawn in living and bedroom. |
+| `light` | all | Button, lamp and glow. A list works as one light. |
+| `fan` | all | Button and ceiling fan. Not drawn on the balcony or in the entrance. |
+| `ac` | all | Button, AC unit and airflow. Not drawn on the balcony. Heating without cooling gets a button only. |
+| `purifier` | all | Button and air purifier. Not drawn on the balcony. |
 | `temperature`, `humidity`, `pm25` | all but entrance | Readings in the corner. |
 | `motion` | living, bedroom | Shows a person. |
-| `music` | living, kitchen | Shows notes while playing. |
-| `speaker` | all | Button that opens the speaker's controls. |
-| `tv` | all | Tap for controls. The living room and bedroom draw the screen; other rooms get a button. |
-| `vacuum` | all | Button. The dock is drawn in the study, and the robot roams the living room while cleaning. |
+| `music` | all | Shows notes above the speaker while playing. |
+| `speaker` | all | Speaker, and a button for its controls. |
+| `tv` | all | Screen that lights up. Tap it, or its button in smaller rooms, for controls. Not drawn on the balcony. |
+| `vacuum` | all | Button and dock. The robot roams the living room while cleaning. |
 | `door` | entrance | Opens and closes the door. |
 
 `light`, `fan` and `purifier` accept anything that can be toggled, including a `switch`. Tap to toggle, or hold for details. `motion` and `music` accept a list. If a small room has more buttons than fit, the last ones in this order are left out: light, fan, AC, purifier, vacuum, speaker, TV.

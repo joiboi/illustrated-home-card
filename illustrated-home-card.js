@@ -1,6 +1,6 @@
 /* Illustrated Home Card: rooms drawn as a doll's house, driven by live Home Assistant states. */
 (()=>{
-const VERSION='1.1.1';
+const VERSION='1.2.0';
 const R=(x,y,w,h,f,rx=0,o='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${f}" ${o}/>`;
 const C=(x,y,r,f,o='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${o}/>`;
 const P=(d,f,o='')=>`<path d="${d}" fill="${f}" ${o}/>`;
@@ -12,7 +12,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const win=(x,y,w,h,fr)=>R(x,y,w,h,fr,6)+R(x+6,y+6,w-12,h-12,'var(--glass)',3)+P(`M${x+6} ${y+6}h${w*.2}q-2 ${h*.5} -${w*.12} ${h-12}h-${w*.08}z`,'#fff','opacity=".75"')+P(`M${x+w-6} ${y+6}h-${w*.2}q2 ${h*.5} ${w*.12} ${h-12}h${w*.08}z`,'#fff','opacity=".75"');
 const fan=(x,c)=>G('fan',R(x-1.5,0,3,30,c)+G('blades',P(`M${x-6} 32 L${x-42} 28 v7 L${x-6} 35z M${x+6} 32 L${x+42} 28 v7 L${x+6} 35z`,c),`style="transform-origin:${x}px 32px"`)+R(x-9,27,18,9,c,3));
 const ac=(x,y,c)=>G('ac',R(x,y,84,24,'#fdfaf4',6)+R(x+8,y+17,68,3,c,1.5)+C(x+75,y+8,2,'#b9b4aa','class="led"')+G('air',[14,36,58].map(i=>L(`M${x+i} ${y+30}q6 7 0 14t0 14`,'#eaf8ff',3)).join('')));
-const notes=(x,y,c)=>G('notes',`<text x="${x}" y="${y}" font-size="20" fill="${c}">♫</text><text x="${x+16}" y="${y+14}" font-size="14" fill="${c}">♪</text>`);
+const notes=(x,y,c)=>G('notes',`<text x="${x}" y="${y}" font-size="20" fill="${c}">&#9835;</text><text x="${x+16}" y="${y+14}" font-size="14" fill="${c}">&#9834;</text>`);
 const glow=(x,y,r)=>C(x,y,r,'#fff3b8','class="glow"');
 const plant=(x,y,p)=>P(`M${x} ${y}q-26 -18 -22 -46q20 12 22 40q2 -34 14 -52q14 26 -8 58z`,'#35734f')+P(`M${x-14} ${y}h30l-4 26h-22z`,p);
 const lamp=(x,y,s,b)=>R(x-1.5,y+20,3,18,b)+P(`M${x-9} ${y}h18l6 22h-30z`,s);
@@ -20,56 +20,70 @@ const lamp=(x,y,s,b)=>R(x-1.5,y+20,3,18,b)+P(`M${x-9} ${y}h18l6 22h-30z`,s);
 /* Each scene is W wide and 276 high; the floor starts at y=222. */
 const SCENES={
  living:()=>win(44,66,120,72,'#fbe6df')+fan(178,'#6e2c35')+ac(272,54,'#d98880')
-  +glow(222,118,62)+R(220.5,112,3,106,'#6e2c35')+R(208,217,28,5,'#6e2c35',2)+P('M209 88h26l9 30h-44z','#fff0c9')
+  +G('lampset',glow(222,118,62)+R(220.5,112,3,106,'#6e2c35')+R(208,217,28,5,'#6e2c35',2)+P('M209 88h26l9 30h-44z','#fff0c9'))
   +R(36,216,7,8,'#6e2c35')+R(186,216,7,8,'#6e2c35')+R(48,146,134,56,'#b4506a',14)+R(26,166,26,50,'#b4506a',11)+R(178,166,26,50,'#b4506a',11)+R(28,184,174,32,'#a04560',8)
   +G('someone',C(116,146,12,'#d99a76')+P('M104 143q2 -14 14 -13q12 0 11 12q-14 -5 -25 1z','#3b2723')+P('M94 190q0 -32 22 -32t22 32z','#4d7fa3'))
   +R(62,160,30,28,'#fbe6df',7)+R(146,160,30,28,'#f3c65f',7)
-  +C(362,146,74,'#dfeaff','class="tvglow"')+R(306,114,110,62,'#6e2c35',5)+R(310,118,102,54,'#352a35',3)
-  +G('screen',R(310,118,102,54,'#a9d0f0',3)+C(386,132,8,'#fff0c9')+P('M310 152q26 -22 52 -4t50 -6v27q0 3 -3 3h-96q-3 0 -3 -3z','#4a7fb5'))
-  +R(298,192,126,20,'#6e2c35',5)+R(306,212,6,10,'#6e2c35')+R(410,212,6,10,'#6e2c35')+R(358,176,6,16,'#6e2c35')
+  +G('tvset',C(362,146,74,'#dfeaff','class="tvglow"')+R(306,114,110,62,'#6e2c35',5)+R(310,118,102,54,'#352a35',3)
+  +G('screen',R(310,118,102,54,'#a9d0f0',3)+C(386,132,8,'#fff0c9')+P('M310 152q26 -22 52 -4t50 -6v27q0 3 -3 3h-96q-3 0 -3 -3z','#4a7fb5'))+R(358,176,6,16,'#6e2c35'))
+  +R(298,192,126,20,'#6e2c35',5)+R(306,212,6,10,'#6e2c35')+R(410,212,6,10,'#6e2c35')
   +G('pur',R(433,188,16,34,'#e9edf2',5)+R(434,142,14,48,'none',7,'stroke="#8fa3bd" stroke-width="4"')+G('puff',L('M428 150q-7 5 -1 11M428 168q-7 5 -1 11','#fff',3)))
-  +notes(424,112,'#4b1f27')+G('vac',R(30,240,48,12,'#3a2430',6)+R(43,235,22,6,'#f3c65f',3)+C(39,246,2,'#9fe0c0')),
- kitchen:()=>R(14,62,66,44,'#2c5c7e',3)+P('M96 62h44v24l10 18h-64l10 -18z','#eef5fb')+glow(118,128,40)+R(20,166,152,56,'#2c5c7e',3)+R(28,176,36,40,'#5d90b3',4)+R(128,176,36,40,'#5d90b3',4)+R(78,186,36,3,'#e88f4e',1)+R(14,156,164,10,'#fff',3)
+  +G('vac',R(30,240,48,12,'#3a2430',6)+R(43,235,22,6,'#f3c65f',3)+C(39,246,2,'#9fe0c0')),
+ kitchen:()=>R(14,62,66,44,'#2c5c7e',3)+P('M96 62h44v24l10 18h-64l10 -18z','#eef5fb')+G('lampset',glow(47,126,40)+R(20,106,54,4,'#fff3b8',2))+R(20,166,152,56,'#2c5c7e',3)+R(28,176,36,40,'#5d90b3',4)+R(128,176,36,40,'#5d90b3',4)+R(78,186,36,3,'#e88f4e',1)+R(14,156,164,10,'#fff',3)
   +R(98,134,40,22,'#c4533a',5)+R(92,139,52,5,'#a8432e',2)+R(28,132,9,24,'#e88f4e',3)+R(42,140,8,16,'#fff',3)
-  +R(196,84,60,138,'#eef5fb',7)+R(196,132,60,3,'#b7d3e6')+R(203,102,4,20,'#b7d3e6',2)+R(203,146,4,28,'#b7d3e6',2)
-  +R(58,138,22,18,'#e9e4dc',7)+notes(56,126,'#17354b'),
- entrance:()=>glow(85,130,80)+R(40,72,90,150,'#8a4f1d',4)+R(47,79,76,143,'#4a2c14',2)
+  +R(196,84,60,138,'#eef5fb',7)+R(196,132,60,3,'#b7d3e6')+R(203,102,4,20,'#b7d3e6',2)+R(203,146,4,28,'#b7d3e6',2),
+ entrance:()=>G('lampset',glow(20,104,46)+R(17,110,6,20,'#8a4f1d',2)+P('M12 92h16l5 19h-26z','#fff0c9'))+R(40,72,90,150,'#8a4f1d',4)+R(47,79,76,143,'#4a2c14',2)
   +G('doorshut',R(47,79,76,143,'#c9772f',2)+R(57,92,56,46,'#b0621f',3)+R(57,150,56,58,'#b0621f',3)+C(113,146,4,'#ffe08a'))
   +G('dooropen',R(47,79,76,143,'#ffe9b0',2)+P('M47 79l30 14v129h-30z','#c9772f')+C(71,158,3,'#ffe08a'))
   +R(36,222,98,7,'#7a4a2a',2),
  balcony:()=>R(0,0,276,222,'var(--glass)')+[[14,40],[62,70],[112,52],[160,84],[216,60]].map(([x,h],i)=>R(x,222-h-28,42,h+28,i%2?'#7fa79b':'#93b8aa',2)+[0,1,2,3].map(j=>R(x+7,200-h+j*15,7,7,'var(--pane)',1)+R(x+25,200-h+j*15,7,7,'var(--pane)',1)).join('')).join('')
   +G('rain',[30,72,116,158,204,246].map((x,i)=>L(`M${x} ${56+i%3*16}l-6 16`,'#dff1ff',3)).join(''))
-  +L('M0 58q46 24 92 6t92 4t92 -8','#2f6b4c',2.5)+[24,68,114,160,206,250].map((x,i)=>{const y=[66,69,62,68,70,65][i]+4;return glow(x,y,15)+C(x,y,5,'#fff3b8')}).join('')
+  +G('lampset',L('M0 58q46 24 92 6t92 4t92 -8','#2f6b4c',2.5)+[24,68,114,160,206,250].map((x,i)=>{const y=[66,69,62,68,70,65][i]+4;return glow(x,y,15)+C(x,y,5,'#fff3b8')}).join(''))
   +plant(46,196,'#c4683a')+plant(226,196,'#e0a040')+R(98,186,68,6,'#a5713f',2)+R(106,192,5,30,'#a5713f')+R(153,192,5,30,'#a5713f')
   +R(0,164,276,5,'#2f6b4c')+[...Array(12)].map((_,i)=>R(8+i*24,166,3.5,58,'#2f6b4c')).join(''),
- bedroom:()=>win(26,66,78,72,'#f3e9f3')+fan(238,'#7d6291')+ac(286,54,'#b48fbb')+glow(80,166,48)+glow(352,166,48)
+ bedroom:()=>win(26,66,78,72,'#f3e9f3')+fan(238,'#7d6291')+ac(286,54,'#b48fbb')
   +R(120,122,188,90,'#8f7296',14)+R(136,146,72,32,'#f6ecf6',9)+R(220,146,72,32,'#f6ecf6',9)
   +G('someone',C(172,158,13,'#d99a76')+P('M159 155q2 -14 14 -13q12 0 12 13q-14 -6 -26 0z','#3b2723')+`<text x="190" y="136" font-size="16" fill="#5b4270">z z</text>`)
   +R(114,172,200,12,'#f6ecf6',5)+R(116,182,196,36,'#ad87b5',8)+R(124,217,8,6,'#8f7296')+R(296,217,8,6,'#8f7296')
-  +G('tvset',C(405,124,38,'#dfeaff','class="tvglow"')+R(374,104,62,40,'#5b4270',4)+R(377,107,56,34,'#352a35',2)
-   +G('screen',R(377,107,56,34,'#a9d0f0',2)+C(420,115,4.5,'#fff0c9')+P('M377 128q15 -13 29 -2t27 -4v17q0 2 -2 2h-52q-2 0 -2 -2z','#4a7fb5')))
-  +R(62,182,38,40,'#8f7296',4)+R(332,182,38,40,'#8f7296',4)+lamp(80,144,'#fbf0dc','#7d6291')+lamp(352,144,'#fbf0dc','#7d6291')
+  +R(62,182,38,40,'#8f7296',4)+R(332,182,38,40,'#8f7296',4)+G('lampset',glow(80,166,48)+glow(352,166,48)+lamp(80,144,'#fbf0dc','#7d6291')+lamp(352,144,'#fbf0dc','#7d6291'))
   +G('pur',R(390,170,32,52,'#fdfaf4',9)+C(406,185,8,'#cfd6dd')+C(406,185,3,'#8c98a5')+R(397,202,18,3,'#d7dbe0',1)+R(397,208,18,3,'#d7dbe0',1)+G('puff',L('M398 160q5 -7 0 -14M412 160q5 -7 0 -14','#fff',3))),
- study:()=>win(30,66,100,72,'#d9ebe5')+fan(212,'#2b5f58')+glow(74,146,46)
-  +R(48,164,172,8,'#2b5f58',2)+R(56,172,7,50,'#2b5f58')+R(205,172,7,50,'#2b5f58')+R(140,122,62,36,'#24413f',4)+R(145,127,52,26,'#4b8f87',2)+R(167,158,8,7,'#24413f')+lamp(74,126,'#fff0c9','#2b5f58')
+ study:()=>win(30,66,100,72,'#d9ebe5')+fan(212,'#2b5f58')
+  +R(48,164,172,8,'#2b5f58',2)+R(56,172,7,50,'#2b5f58')+R(205,172,7,50,'#2b5f58')+R(140,122,62,36,'#24413f',4)+R(145,127,52,26,'#4b8f87',2)+R(167,158,8,7,'#24413f')+G('lampset',glow(74,146,46)+lamp(74,126,'#fff0c9','#2b5f58'))
   +R(94,146,8,46,'#e08a45',4)+R(92,188,44,8,'#e08a45',4)+R(112,196,5,18,'#e08a45')+R(98,213,34,5,'#e08a45',2)
-  +R(306,82,92,140,'#2b5f58',4)+[0,1,2].map(i=>R(313,90+i*43,78,36,'#4b8f87',2)+[['#e08a45',9,28],['#fff',7,24],['#c4533a',9,30],['#f3c65f',8,26],['#e08a45',8,22]].slice(i%2,4+i%2).map(([f,w,h],j)=>R(318+j*13+i*4,126+i*43-h,w,h,f,1)).join('')).join('')
-  +G('dock',R(218,216,48,6,'#24413f',2)+R(233,198,18,20,'#e9edf2',4)+G('docked',R(200,238,48,12,'#24303a',6)+R(213,233,22,6,'#f3c65f',3)+C(209,244,2,'#9fe0c0'))),
- bathroom:()=>glow(64,110,46)+C(64,110,30,'#2f6474')+C(64,110,24,'#eef7fa')+R(38,158,52,8,'#fff',3)+P('M44 166h40l-6 22h-28z','#eef7fa')+R(60,188,8,34,'#eef7fa')
+  +R(306,82,92,140,'#2b5f58',4)+[0,1,2].map(i=>R(313,90+i*43,78,36,'#4b8f87',2)+[['#e08a45',9,28],['#fff',7,24],['#c4533a',9,30],['#f3c65f',8,26],['#e08a45',8,22]].slice(i%2,4+i%2).map(([f,w,h],j)=>R(318+j*13+i*4,126+i*43-h,w,h,f,1)).join('')).join(''),
+ bathroom:()=>G('lampset',glow(64,108,48)+R(42,68,44,6,'#fff3b8',3))+C(64,110,30,'#2f6474')+C(64,110,24,'#eef7fa')+R(38,158,52,8,'#fff',3)+P('M44 166h40l-6 22h-28z','#eef7fa')+R(60,188,8,34,'#eef7fa')
   +L('M262 210V80q0 -14 -16 -14h-10','#2f6474',4)+R(224,64,20,8,'#2f6474',3)
   +P('M196 158q-4 -18 12 -18q11 0 11 11q12 4 9 11h-32z','#f3b53f')+C(208,147,1.7,'#3b2723')+P('M219 148h9l-9 5z','#d9632f')
   +P('M130 162h134q-2 48 -28 50h-78q-26 -2 -28 -50z','#fff')+R(124,156,146,9,'#fff',4)+R(152,211,9,11,'#2f6474',3)+R(232,211,9,11,'#2f6474',3)};
-SCENES.dining=()=>win(196,66,78,76,'#f4f2d8')+R(108,0,3,96,'#8f9450')+P('M92 96h35l12 22h-59z','#8f9450')+C(109.5,121,6,'#fff6cf')+glow(109,122,52)
+SCENES.dining=()=>win(196,66,78,76,'#f4f2d8')+G('lampset',R(108,0,3,96,'#8f9450')+P('M92 96h35l12 22h-59z','#8f9450')+C(109.5,121,6,'#fff6cf')+glow(109,122,52))
   +R(40,168,150,9,'#7f8443',3)+R(56,177,7,45,'#7f8443')+R(167,177,7,45,'#7f8443')+P('M92 156h38q-4 13 -19 13t-19 -13z','#d98a5f')+C(104,152,7,'#a9b45a')+C(117,151,7,'#f6efcf')
   +R(18,146,6,76,'#9ea653',2)+R(18,186,28,6,'#9ea653',2)+R(40,192,6,30,'#9ea653')+R(206,146,6,76,'#9ea653',2)+R(184,186,28,6,'#9ea653',2)+R(184,192,6,30,'#9ea653');
-SCENES.other=()=>win(28,66,86,72,'#f3ece2')+glow(236,118,52)+R(234.5,112,3,106,'#7c6250')+R(223,217,26,5,'#7c6250',2)+P('M224 88h24l9 28h-42z','#fff0c9')
+SCENES.other=()=>win(28,66,86,72,'#f3ece2')+G('lampset',glow(236,118,52)+R(234.5,112,3,106,'#7c6250')+R(223,217,26,5,'#7c6250',2)+P('M224 88h24l9 28h-42z','#fff0c9'))
   +R(118,150,84,56,'#b98a6a',14)+R(108,170,22,42,'#a87858',10)+R(190,170,22,42,'#a87858',10)+R(116,186,88,26,'#c99a79',7)+R(120,212,6,10,'#7c6250')+R(194,212,6,10,'#7c6250')+plant(60,196,'#c4683a');
+
+/* Devices that any room can have. Each is drawn only when the room has it. */
+const speaker=(x,y,h=30,c='#3b3a40')=>G('spk',R(x,y-h,20,h,c,4)+C(x+10,y-9,6,'#77757f')+C(x+10,y-9,2.5,c)+C(x+10,y-h+8,3.5,'#77757f')+notes(x-2,y-h-10,'#2b231c'));
+const wallTv=(x,y,k=1)=>G('tvset',G('',C(31,20,38,'#dfeaff','class="tvglow"')+R(0,0,62,40,'#3f3444',4)+R(3,3,56,34,'#241f28',2)
+ +G('screen',R(3,3,56,34,'#a9d0f0',2)+C(46,11,4.5,'#fff0c9')+P('M3 24q15 -13 29 -2t27 -4v17q0 2 -2 2h-52q-2 0 -2 -2z','#4a7fb5')),`transform="translate(${x} ${y}) scale(${k})"`));
+const purifier=(x,y,k=1)=>G('pur',G('',R(0,0,32,52,'#fdfaf4',9)+C(16,15,8,'#cfd6dd')+C(16,15,3,'#8c98a5')+R(7,32,18,3,'#d7dbe0',1)+R(7,38,18,3,'#d7dbe0',1)+G('puff',L('M8 -10q5 -7 0 -14M22 -10q5 -7 0 -14','#fff',3)),`transform="translate(${x} ${y}) scale(${k})"`));
+const dock=(x,y)=>G('dock',R(x+18,y,48,6,'#3a3f45',2)+R(x+33,y-18,18,20,'#e9edf2',4)+G('docked',R(x,y+22,48,12,'#24303a',6)+R(x+13,y+17,22,6,'#f3c65f',3)+C(x+9,y+28,2,'#9fe0c0')));
+/* Where each device goes. Fans, ACs, purifiers and the living room TV already sit in some scenes above. */
+const PROPS={
+ living:()=>speaker(262,222,52)+dock(14,222),
+ bedroom:()=>speaker(34,222,46)+wallTv(374,104)+dock(14,222),
+ study:()=>speaker(340,82)+ac(214,56,'#4b8f87')+wallTv(238,106,.95)+purifier(270,170)+dock(146,222),
+ kitchen:()=>speaker(55,156)+fan(160,'#2c5c7e')+ac(182,50,'#5d90b3')+wallTv(153,116,.64)+purifier(259,190,.62)+dock(10,222),
+ dining:()=>speaker(233,222,46)+fan(190,'#7f8443')+ac(12,54,'#a9b45a')+wallTv(16,96,.8)+purifier(255,170)+dock(14,222),
+ entrance:()=>speaker(140,140)+ac(43,42,'#b0621f')+wallTv(4,140,.52)+purifier(135,170)+dock(4,222),
+ balcony:()=>speaker(122,186)+dock(14,222),
+ bathroom:()=>G('spk',R(98,132,28,4,'#2f6474',2))+speaker(102,132)+fan(180,'#2f6474')+ac(118,50,'#73b0bf')+wallTv(150,92,.85)+purifier(91,170)+dock(10,222),
+ other:()=>speaker(10,222,46)+fan(170,'#7c6250')+ac(126,54,'#c99a79')+wallTv(130,96)+purifier(247,170)+dock(14,222)};
 const W={dining:290,other:280,living:460,kitchen:280,entrance:170,balcony:276,bedroom:440,study:440,bathroom:314};
 const COL={dining:['#d9d9ab','#b5b872'],other:['#ddcdbb','#bfa88f'],living:['#e79a90','#cd7f77'],kitchen:['#86b5d8','#689bbf'],entrance:['#f0ab46','#d6912f'],balcony:['#8fc3a3','#71a685'],bedroom:['#e0cfdf','#c1a3c8'],study:['#7dafa7','#5f9189'],bathroom:['#93cad8','#73b0bf']};
 const NAME={dining:'Dining',other:'Room',living:'Living',kitchen:'Kitchen',entrance:'Entrance',balcony:'Balcony',bedroom:'Bedroom',study:'Study',bathroom:'Bathroom'};
 const BTN=[['ac','mdi:air-conditioner','AC'],['purifier','mdi:air-purifier','Air purifier'],['fan','mdi:ceiling-fan','Fan'],['light','mdi:lightbulb-outline','Light'],['vacuum','mdi:robot-vacuum','Robot vacuum'],['speaker','mdi:speaker','Speaker'],['tv','mdi:television','TV']];
 /* Where the TV can be tapped in rooms that draw one; other rooms get a button. */
-const TV={living:[300,110,124,82],bedroom:[366,96,74,56]};
+const TV={living:[300,110,124,82],bedroom:[366,96,74,56],study:[232,98,72,54],other:[124,88,74,54]};
 const TOGGLE=['light','fan','purifier'];
 
 /* ---------- Automatic setup: turn Home Assistant areas and devices into rooms ---------- */
@@ -187,7 +201,7 @@ const CSS=`
 .btn ha-icon{--mdc-icon-size:max(21px,calc(25/var(--w)*100cqw));display:flex}
 .btn.on{background:#ffdc78}.btn.na{opacity:.4}
 .hit{cursor:pointer}
-.no-fan .fan,.no-ac .ac,.no-purifier .pur,.no-vacuum .dock,.no-tv .tvset{display:none}
+.no-fan .fan,.no-ac .ac,.no-purifier .pur,.no-vacuum .dock,.no-tv .tvset,.no-light .lampset,.no-speaker .spk{display:none}
 .blades{animation:spin .5s linear infinite;animation-play-state:paused}.fan-on .blades{animation-play-state:running}
 @keyframes spin{0%{transform:scaleX(1)}50%{transform:scaleX(.15)}100%{transform:scaleX(1)}}
 .glow,.tvglow{opacity:0;transition:opacity .6s}.light-on .glow{opacity:.55}.tv-on .tvglow{opacity:.35}
@@ -258,10 +272,10 @@ class IllustratedHomeCard extends HTMLElement{
   const room=k=>{
    const o=this._room(k),z=o.scene,name=esc(o.name),info=list(o.temperature||o.door||o.pm25||o.humidity||(z=='balcony'&&c.weather))[0];
    const heatOnly=o.ac&&this._s(o.ac)&&!list(this._s(o.ac).attributes.hvac_modes||'cool').includes('cool');
-   const none=['fan','ac','purifier','vacuum','tv'].filter(t=>!list(o[t]).length||(t=='ac'&&heatOnly)).map(t=>'no-'+t).join(' ');
+   const none=['light','fan','ac','purifier','vacuum','tv','speaker'].filter(t=>!list(o[t]).length||(t=='ac'&&heatOnly)).map(t=>'no-'+t).join(' ');
    /* Keep only as many buttons as fit, dropping the least used first. */
    const fit=Math.floor((W[z]-8)/61),keep=['light','fan','ac','purifier','vacuum','speaker','tv'].filter(t=>list(o[t]).length&&!(TV[z]&&t=='tv')).slice(0,fit);
-   return `<div class="room s-${z} ${list(o.light).length?'has-light':''} ${none}" data-r="${esc(k)}" style="flex:${W[z]} ${W[z]} 0;aspect-ratio:${W[z]}/276;--w:${W[z]};background:linear-gradient(${COL[z][0]} 80.4%,${COL[z][1]} 80.4%)"><svg viewBox="0 0 ${W[z]} 276" aria-hidden="true">${SCENES[z]()}</svg><div class="dim"></div>`
+   return `<div class="room s-${z} ${list(o.light).length?'has-light':''} ${none}" data-r="${esc(k)}" style="flex:${W[z]} ${W[z]} 0;aspect-ratio:${W[z]}/276;--w:${W[z]};background:linear-gradient(${COL[z][0]} 80.4%,${COL[z][1]} 80.4%)"><svg viewBox="0 0 ${W[z]} 276" aria-hidden="true">${SCENES[z]()}${PROPS[z]()}</svg><div class="dim"></div>`
    +(TV[z]&&o.tv?`<svg viewBox="0 0 ${W[z]} 276" style="pointer-events:none"><rect class="hit" data-more="${esc(o.tv)}" tabindex="0" role="button" aria-label="${name} TV" x="${TV[z][0]}" y="${TV[z][1]}" width="${TV[z][2]}" height="${TV[z][3]}" fill="transparent" style="pointer-events:all"/></svg>`:'')
    +`<div class="name">${name}</div>`+(info?`<button class="temp ${z=='entrance'?'low':''}" data-more="${esc(info)}"></button>`:'')
    +`<div class="btns">${BTN.filter(b=>keep.includes(b[0])).map(([t,i,n])=>{if(t=='ac'&&heatOnly){i='mdi:thermostat';n='Heating'}return `<button class="btn" data-t="${t}" data-e="${esc(list(o[t]).join(','))}" aria-label="${name} ${n}" title="${n}"><ha-icon icon="${i}"></ha-icon></button>`}).join('')}</div></div>`};
