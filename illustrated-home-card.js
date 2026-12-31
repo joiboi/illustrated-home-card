@@ -1,6 +1,6 @@
 /* Illustrated Home Card: rooms drawn as a doll's house, driven by live Home Assistant states. */
 (()=>{
-const VERSION='1.0.0';
+const VERSION='1.1.0';
 const R=(x,y,w,h,f,rx=0,o='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${f}" ${o}/>`;
 const C=(x,y,r,f,o='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${o}/>`;
 const P=(d,f,o='')=>`<path d="${d}" fill="${f}" ${o}/>`;
@@ -42,7 +42,7 @@ const SCENES={
   +L('M0 58q46 24 92 6t92 4t92 -8','#2f6b4c',2.5)+[24,68,114,160,206,250].map((x,i)=>{const y=[66,69,62,68,70,65][i]+4;return glow(x,y,15)+C(x,y,5,'#fff3b8')}).join('')
   +plant(46,196,'#c4683a')+plant(226,196,'#e0a040')+R(98,186,68,6,'#a5713f',2)+R(106,192,5,30,'#a5713f')+R(153,192,5,30,'#a5713f')
   +R(0,164,276,5,'#2f6b4c')+[...Array(12)].map((_,i)=>R(8+i*24,166,3.5,58,'#2f6b4c')).join(''),
- bedroom:()=>win(26,66,78,72,'#f3e9f3')+fan(210,'#7d6291')+ac(286,54,'#b48fbb')+glow(80,166,48)+glow(352,166,48)
+ bedroom:()=>win(26,66,78,72,'#f3e9f3')+fan(238,'#7d6291')+ac(286,54,'#b48fbb')+glow(80,166,48)+glow(352,166,48)
   +R(120,122,188,90,'#8f7296',14)+R(136,146,72,32,'#f6ecf6',9)+R(220,146,72,32,'#f6ecf6',9)
   +G('someone',C(172,158,13,'#d99a76')+P('M159 155q2 -14 14 -13q12 0 12 13q-14 -6 -26 0z','#3b2723')+`<text x="190" y="136" font-size="16" fill="#5b4270">z z</text>`)
   +R(114,172,200,12,'#f6ecf6',5)+R(116,182,196,36,'#ad87b5',8)+R(124,217,8,6,'#8f7296')+R(296,217,8,6,'#8f7296')
@@ -57,13 +57,89 @@ const SCENES={
   +L('M262 210V80q0 -14 -16 -14h-10','#2f6474',4)+R(224,64,20,8,'#2f6474',3)
   +P('M196 158q-4 -18 12 -18q11 0 11 11q12 4 9 11h-32z','#f3b53f')+C(208,147,1.7,'#3b2723')+P('M219 148h9l-9 5z','#d9632f')
   +P('M130 162h134q-2 48 -28 50h-78q-26 -2 -28 -50z','#fff')+R(124,156,146,9,'#fff',4)+R(152,211,9,11,'#2f6474',3)+R(232,211,9,11,'#2f6474',3)};
-const W={living:460,kitchen:280,entrance:170,balcony:276,bedroom:440,study:440,bathroom:314};
-const COL={living:['#e79a90','#cd7f77'],kitchen:['#86b5d8','#689bbf'],entrance:['#f0ab46','#d6912f'],balcony:['#8fc3a3','#71a685'],bedroom:['#e0cfdf','#c1a3c8'],study:['#7dafa7','#5f9189'],bathroom:['#93cad8','#73b0bf']};
-const NAME={living:'Living',kitchen:'Kitchen',entrance:'Entrance',balcony:'Balcony',bedroom:'Bedroom',study:'Study',bathroom:'Bathroom'};
-const WIDE=[['bedroom','kitchen','bathroom','entrance'],['living','study','balcony']];
-const NARROW=[['living'],['bedroom'],['kitchen','entrance'],['study'],['balcony','bathroom']];
-const BTN=[['ac','mdi:air-conditioner','AC'],['purifier','mdi:air-purifier','Air purifier'],['fan','mdi:ceiling-fan','Fan'],['light','mdi:lightbulb-outline','Light'],['vacuum','mdi:robot-vacuum','Robot vacuum'],['speaker','mdi:speaker','Speaker']];
+SCENES.dining=()=>win(196,66,78,76,'#f4f2d8')+R(108,0,3,96,'#8f9450')+P('M92 96h35l12 22h-59z','#8f9450')+C(109.5,121,6,'#fff6cf')+glow(109,122,52)
+  +R(40,168,150,9,'#7f8443',3)+R(56,177,7,45,'#7f8443')+R(167,177,7,45,'#7f8443')+P('M92 156h38q-4 13 -19 13t-19 -13z','#d98a5f')+C(104,152,7,'#a9b45a')+C(117,151,7,'#f6efcf')
+  +R(18,146,6,76,'#9ea653',2)+R(18,186,28,6,'#9ea653',2)+R(40,192,6,30,'#9ea653')+R(206,146,6,76,'#9ea653',2)+R(184,186,28,6,'#9ea653',2)+R(184,192,6,30,'#9ea653');
+SCENES.other=()=>win(28,66,86,72,'#f3ece2')+glow(236,118,52)+R(234.5,112,3,106,'#7c6250')+R(223,217,26,5,'#7c6250',2)+P('M224 88h24l9 28h-42z','#fff0c9')
+  +R(118,150,84,56,'#b98a6a',14)+R(108,170,22,42,'#a87858',10)+R(190,170,22,42,'#a87858',10)+R(116,186,88,26,'#c99a79',7)+R(120,212,6,10,'#7c6250')+R(194,212,6,10,'#7c6250')+plant(60,196,'#c4683a');
+const W={dining:290,other:280,living:460,kitchen:280,entrance:170,balcony:276,bedroom:440,study:440,bathroom:314};
+const COL={dining:['#d9d9ab','#b5b872'],other:['#ddcdbb','#bfa88f'],living:['#e79a90','#cd7f77'],kitchen:['#86b5d8','#689bbf'],entrance:['#f0ab46','#d6912f'],balcony:['#8fc3a3','#71a685'],bedroom:['#e0cfdf','#c1a3c8'],study:['#7dafa7','#5f9189'],bathroom:['#93cad8','#73b0bf']};
+const NAME={dining:'Dining',other:'Room',living:'Living',kitchen:'Kitchen',entrance:'Entrance',balcony:'Balcony',bedroom:'Bedroom',study:'Study',bathroom:'Bathroom'};
+const BTN=[['ac','mdi:air-conditioner','AC'],['purifier','mdi:air-purifier','Air purifier'],['fan','mdi:ceiling-fan','Fan'],['light','mdi:lightbulb-outline','Light'],['vacuum','mdi:robot-vacuum','Robot vacuum'],['speaker','mdi:speaker','Speaker'],['tv','mdi:television','TV']];
 const TOGGLE=['light','fan','purifier'];
+
+/* ---------- Automatic setup: turn Home Assistant areas and devices into rooms ---------- */
+const list=x=>[].concat(x||[]);
+const words=t=>String(t||'').replace(/[_\-.]+/g,' ').toLowerCase();
+/* First match wins, so "master bath" is a bathroom and "bedroom" is not. */
+const KIND=[
+ ['bathroom',/bath|toilet|washroom|restroom|powder room|\bwc\b|shower|en ?suite/],
+ ['bedroom',/bed|\bmaster\b|guest|\bkids?\b|child|nursery|sleep/],
+ ['kitchen',/kitchen|pantry|cook|countertop|fridge/],
+ ['dining',/dining|breakfast|silverware/],
+ ['living',/living|lounge|family|sitting|\btv\b|media|theat|cinema|sofa|television/],
+ ['study',/study|office|\bden\b|work ?room|library|desk/],
+ ['balcony',/balcon|\bdeck\b|garden|patio|terrace|yard|outdoor|outside|porch|flower|tree/],
+ ['entrance',/entr(y|ance)|hall|foyer|corridor|landing|front door|door/]];
+const ORDER=['living','dining','kitchen','entrance','balcony','bedroom','study','bathroom','other'];
+const kindOf=a=>(KIND.find(([,r])=>r.test(words(a.name)))||KIND.find(([,r])=>r.test(words(a.icon)))||['other'])[0];
+const DEAD=['unavailable','unknown'];
+function discover(h){
+ const by={},loose=[],info={};
+ for(const id of Object.keys(h.states).sort()){
+  const e=h.entities?.[id];if(!e||e.hidden||e.entity_category)continue;
+  const dev=h.devices?.[e.device_id],s=h.states[id],area=e.area_id||dev?.area_id;
+  const x={id,domain:id.split('.')[0],dc:s.attributes.device_class,a:s.attributes,dead:DEAD.includes(s.state),dev:e.device_id,name:words(s.attributes.friendly_name||id),model:words([dev?.manufacturer,dev?.model,dev?.name_by_user||dev?.name,e.platform].join(' '))};
+  info[id]=x;if(area&&h.areas?.[area])(by[area]=by[area]||[]).push(x);else loose.push(x);
+ }
+ const frontDoor=x=>x.domain=='binary_sensor'&&['door','opening'].includes(x.dc);
+ const rooms={};let anyDoor=null;
+ for(const [aid,xs] of Object.entries(by)){
+  const area=h.areas[aid],scene=kindOf(area),of=(d,f=()=>true)=>xs.filter(x=>x.domain==d&&f(x));
+  /* Working devices first, then the given preference, then by id so the choice is stable. */
+  const best=(l,score=()=>0)=>[...l].sort((a,b)=>a.dead-b.dead||score(b)-score(a)||(a.id<b.id?-1:1))[0]?.id;
+  const minor=/indicator|\bled\b|status|backlight|night ?light|display|screen/;
+  let lights=of('light',x=>!minor.test(x.name)).concat(of('switch',x=>/\b(lights?|lamps?)\b/.test(x.name)&&!minor.test(x.name)));
+  const members=new Set(lights.flatMap(x=>list(x.a.entity_id)));
+  lights=lights.filter(x=>!members.has(x.id));const live=lights.filter(x=>!x.dead);if(live.length)lights=live;
+  const airDev=new Set(xs.filter(x=>x.domain=='sensor'&&['pm25','pm10','aqi','volatile_organic_compounds'].includes(x.dc)).map(x=>x.dev).filter(Boolean));
+  const isPur=x=>/purif|air ?clean/.test(x.name+' '+x.model)||airDev.has(x.dev);
+  const fans=of('fan'),wallFans=of('switch',x=>/\bfan\b/.test(x.name));
+  const ambient=x=>!/cpu|gpu|chip|processor|thermal|battery|water|fridge|freezer|oven|internal|target|probe|board|soc\b|device temp/.test(x.name);
+  const hums=of('sensor',x=>x.dc=='humidity'&&ambient(x)),humDev=new Set(hums.map(x=>x.dev));
+  const temp=area.temperature_entity_id||best(of('sensor',x=>x.dc=='temperature'&&ambient(x)),x=>(humDev.has(x.dev)?2:0)-(isPur(x)?1:0));
+  const tDev=info[temp]?.dev,isTv=x=>x.dc=='tv'||/\btv\b|television/.test(x.name);
+  const door=best(xs.filter(frontDoor),x=>/front|main|entr/.test(x.name)?1:0);
+  const o={scene,name:area.name,
+   light:lights.map(x=>x.id),
+   fan:best(fans.filter(x=>!isPur(x)).concat(wallFans),x=>/ceiling/.test(x.name)?2:/\bfan\b/.test(x.name)?1:0),
+   purifier:best(fans.filter(isPur)),
+   ac:best(of('climate'),x=>(list(x.a.hvac_modes).includes('cool')?2:0)+(x.a.current_temperature!=null?1:0)),
+   tv:best(of('media_player',isTv),x=>x.dc=='tv'?1:0),
+   speaker:best(of('media_player',x=>!isTv(x)),x=>x.dc=='speaker'?1:0),
+   music:of('media_player',x=>!isTv(x)).map(x=>x.id),
+   motion:of('binary_sensor',x=>['motion','occupancy','presence'].includes(x.dc)).map(x=>x.id),
+   temperature:temp,humidity:area.humidity_entity_id||best(hums,x=>x.dev===tDev?1:0),
+   pm25:best(of('sensor',x=>x.dc=='pm25')),vacuum:best(of('vacuum'))};
+  if(scene=='entrance'&&door){o.door=door;anyDoor=anyDoor||door}
+  const useful=['light','fan','purifier','ac','tv','speaker','temperature','vacuum','door'].some(k=>list(o[k]).length);
+  if(useful)rooms[aid]=o;
+ }
+ if(!anyDoor){
+  const d=Object.values(info).filter(x=>frontDoor(x)&&/front|main|entr(y|ance)/.test(x.name)).sort((a,b)=>a.dead-b.dead)[0]?.id;
+  if(d){const k=Object.keys(rooms).find(k=>rooms[k].scene=='entrance');if(k)rooms[k].door=d;else rooms.entrance={scene:'entrance',door:d}}
+ }
+ const wx=Object.keys(h.states).filter(i=>i.startsWith('weather.')).sort();
+ return{rooms,weather:['weather.home','weather.forecast_home'].find(i=>wx.includes(i))||wx.find(i=>!DEAD.includes(h.states[i].state))||wx[0]};
+}
+/* Fill rows of roughly equal width, keeping living spaces first. */
+function pack(keys,scene,narrow){
+ const ks=[...keys].sort((a,b)=>ORDER.indexOf(scene(a))-ORDER.indexOf(scene(b))),w=k=>W[scene(k)];
+ if(narrow){const rows=[];let half=null;for(const k of ks){if(w(k)>400)rows.push([k]);else if(half){half.push(k);half=null}else rows.push(half=[k])}return rows}
+ const sum=ks.reduce((t,k)=>t+w(k),0),n=Math.max(ks.length>3?2:1,Math.round(sum/1200)),rows=[...Array(n)].map(()=>[]),tot=Array(n).fill(0);
+ for(const k of [...ks].sort((a,b)=>w(b)-w(a))){const i=tot.indexOf(Math.min(...tot));rows[i].push(k);tot[i]+=w(k)}
+ return rows.map(r=>r.sort((a,b)=>ks.indexOf(a)-ks.indexOf(b))).sort((a,b)=>ks.indexOf(a[0])-ks.indexOf(b[0]));
+}
 const CSS=`
 :host{display:block;--ink:#2b231c;--glass:#c6dfe4;--pane:#dcefe6}
 *{box-sizing:border-box}
@@ -93,12 +169,13 @@ const CSS=`
 .room>svg{position:absolute;inset:0;width:100%;height:100%}
 .dim{position:absolute;inset:0;background:#141a3a;opacity:0;pointer-events:none;transition:opacity .6s}
 .night .dim{opacity:.2}.night .has-light .dim{opacity:.42}.night .light-on .dim{opacity:0}
-.name{position:absolute;top:5.2%;left:calc(16/var(--w)*100cqw);font-weight:600;font-size:max(14px,calc(20/var(--w)*100cqw));line-height:1.2;pointer-events:none}
+.name{position:absolute;top:5.2%;left:calc(16/var(--w)*100cqw);font-weight:600;font-size:max(14px,calc(20/var(--w)*100cqw));line-height:1.2;pointer-events:none;max-width:72%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.empty{max-width:32em;margin:auto;text-align:center;font-size:20px;line-height:1.5}
 .temp{all:unset;position:absolute;top:5.2%;right:calc(12/var(--w)*100cqw);font-weight:600;font-size:max(14px,calc(20/var(--w)*100cqw));cursor:pointer;text-align:right}
 .temp.low{top:auto;bottom:4%;right:0;left:0;text-align:center}
 .has-light .temp.low{right:auto;left:calc(14/var(--w)*100cqw)}
 .temp small{display:block;font-size:.68em;font-weight:500}
-.night .room:not(.light-on) .name,.night .room:not(.light-on) .temp{color:#fff}
+.night .room:not(.light-on) .name,.night .room:not(.light-on) .temp,.night .s-balcony .name,.night .s-balcony .temp{color:#fff}
 .btns{position:absolute;right:calc(6/var(--w)*100cqw);bottom:2.2%;display:flex;gap:calc(7/var(--w)*100cqw)}
 .btn{all:unset;cursor:pointer;width:max(42px,calc(54/var(--w)*100cqw));height:max(36px,calc(47/var(--w)*100cqw));border-radius:calc(14/var(--w)*100cqw);background:rgba(255,255,255,.45);display:grid;place-items:center;transition:background .3s,transform .1s;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .btn:active{transform:scale(.94)}
@@ -125,88 +202,127 @@ const CSS=`
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}`;
 
 class IllustratedHomeCard extends HTMLElement{
- static getStubConfig(){return{rooms:{living:{light:'light.living_room'}}}}
+ static getStubConfig(){return{}}
  setConfig(c){
-  const rooms=c?.rooms;
-  if(!rooms||typeof rooms!='object'||Array.isArray(rooms))throw new Error('illustrated-home-card: "rooms" is required');
-  const keys=[...Object.keys(rooms),...(c.layout||[]).flat(),...(c.layout_narrow||[]).flat()];
-  const bad=keys.find(k=>!W[k]);
-  if(bad)throw new Error(`illustrated-home-card: unknown room "${bad}". Use: ${Object.keys(W).join(', ')}`);
-  this._c=c;this._mode=null;if(this.isConnected)this._build();
+  c=c||{};
+  if(c.rooms!=null&&(typeof c.rooms!='object'||Array.isArray(c.rooms)))throw new Error('illustrated-home-card: "rooms" must be a list of named rooms');
+  for(const [k,o] of Object.entries(c.rooms||{})){
+   if(o?.scene&&!W[o.scene])throw new Error(`illustrated-home-card: unknown scene "${o.scene}". Use: ${Object.keys(W).join(', ')}`);
+   if(o&&!o.scene&&!W[k]&&!this._isAuto(c))throw new Error(`illustrated-home-card: room "${k}" needs a "scene". Use: ${Object.keys(W).join(', ')}`);
+  }
+  this._c=c;this._r=null;this._sig=null;this._mode=null;if(this._h)this._resolve();if(this.isConnected)this._build();
  }
- set hass(h){const first=!this._h;this._h=h;if(this._mode){this._update();if(first){this._tick();this._hist()}}}
+ _isAuto(c=this._c){return c.auto??!c.rooms}
+ /* Works out the rooms to draw. Returns true when they changed. */
+ _resolve(){
+  const c=this._c,h=this._h;if(!c||!h)return false;
+  this._reg=[h.entities,h.devices,h.areas];
+  const auto=this._isAuto(),found=auto?discover(h):{rooms:{}},rooms={};
+  for(const k of new Set([...Object.keys(found.rooms),...Object.keys(c.rooms||{})])){
+   const mine=c.rooms?.[k];if(mine===false)continue;
+   const o={...found.rooms[k],...mine};o.scene=o.scene||(W[k]?k:'other');o.name=o.name||NAME[k]||NAME[o.scene];rooms[k]=o;
+  }
+  const r={rooms,weather:c.weather??found.weather,all_off:c.all_off??auto,history_sensor:c.history_sensor,history_name:c.history_name};
+  if(auto&&c.history_sensor===undefined){const k=Object.keys(rooms).filter(k=>rooms[k].temperature).sort((a,b)=>ORDER.indexOf(rooms[a].scene)-ORDER.indexOf(rooms[b].scene))[0];if(k){r.history_sensor=rooms[k].temperature;r.history_name=c.history_name||rooms[k].name}}
+  const sig=JSON.stringify(r);if(sig===this._sig)return false;
+  this._sig=sig;this._r=r;this._mode=null;return true;
+ }
+ set hass(h){
+  const first=!this._h;this._h=h;
+  const changed=!this._r||[h.entities,h.devices,h.areas].some((x,i)=>x!==this._reg[i]);
+  if(changed&&this._resolve())return this._build();
+  if(this._mode){this._update();if(first){this._tick();this._hist()}}
+ }
  getCardSize(){return 12}
  getGridOptions(){return{columns:'full'}}
  connectedCallback(){this.style.display='block';if(!this.shadowRoot)this.attachShadow({mode:'open'});this._ro=new ResizeObserver(()=>this._build());this._ro.observe(this);this._t=setInterval(()=>this._tick(),1000);this._ht=setInterval(()=>this._hist(),600000);this._build()}
  disconnectedCallback(){this._ro?.disconnect();clearInterval(this._t);clearInterval(this._ht);clearTimeout(this._at)}
  _s(id){return this._h?.states[id]}
- _room(k){return this._c.rooms[k]||{}}
+ _room(k){return this._r.rooms[k]||{}}
  _more(id){if(id)this.dispatchEvent(new CustomEvent('hass-more-info',{detail:{entityId:id},bubbles:true,composed:true}))}
  _rows(m){
-  const keep=rows=>rows.map(r=>r.filter(k=>this._c.rooms[k]!==undefined)).filter(r=>r.length);
-  return keep(m=='wide'?this._c.layout||WIDE:this._c.layout_narrow||NARROW);
+  const rooms=this._r.rooms,own=m=='wide'?this._c.layout:this._c.layout_narrow;
+  if(own)return own.map(r=>list(r).filter(k=>rooms[k])).filter(r=>r.length);
+  return pack(Object.keys(rooms),k=>rooms[k].scene,m!='wide');
  }
  _build(){
-  const w=this.clientWidth;if(!w||!this._c)return;
+  const w=this.clientWidth;if(!w||!this._r)return;
   const m=w<720?'narrow':'wide';if(m===this._mode)return;this._mode=m;
-  const c=this._c,door=c.rooms.entrance?.door,chart=c.history_sensor;
+  const c=this._r,door=Object.values(c.rooms).map(o=>o.door).find(Boolean),chart=c.history_sensor,rows=this._rows(m);
+  if(!rows.length){this.shadowRoot.innerHTML=`<style>${CSS}</style><div class="page"><p class="empty">No rooms to draw yet. In Settings &gt; Areas, add your devices to rooms and they will appear here.</p></div>`;return}
   const room=k=>{
-   const o=this._room(k),name=esc(o.name||NAME[k]),info=o.temperature||o.door||o.pm25||o.humidity||(k=='balcony'&&c.weather);
-   const none=['fan','ac','purifier','vacuum'].filter(t=>!o[t]).map(t=>'no-'+t).join(' ');
-   return `<div class="room ${o.light?'has-light':''} ${none}" data-r="${k}" style="flex:${W[k]} ${W[k]} 0;aspect-ratio:${W[k]}/276;--w:${W[k]};background:linear-gradient(${COL[k][0]} 80.4%,${COL[k][1]} 80.4%)"><svg viewBox="0 0 ${W[k]} 276" aria-hidden="true">${SCENES[k]()}</svg><div class="dim"></div>`
-   +(k=='living'&&o.tv?`<svg viewBox="0 0 460 276" style="pointer-events:none"><rect class="hit" data-more="${esc(o.tv)}" tabindex="0" role="button" aria-label="TV" x="300" y="110" width="124" height="82" fill="transparent" style="pointer-events:all"/></svg>`:'')
-   +`<div class="name">${name}</div>`+(info?`<button class="temp ${k=='entrance'?'low':''}" data-more="${esc(info)}"></button>`:'')
-   +`<div class="btns">${BTN.filter(b=>o[b[0]]).map(([t,i,n])=>`<button class="btn" data-t="${t}" data-e="${esc(o[t])}" aria-label="${name} ${n}" title="${n}"><ha-icon icon="${i}"></ha-icon></button>`).join('')}</div></div>`};
+   const o=this._room(k),z=o.scene,name=esc(o.name),info=list(o.temperature||o.door||o.pm25||o.humidity||(z=='balcony'&&c.weather))[0];
+   const heatOnly=o.ac&&this._s(o.ac)&&!list(this._s(o.ac).attributes.hvac_modes||'cool').includes('cool');
+   const none=['fan','ac','purifier','vacuum'].filter(t=>!list(o[t]).length||(t=='ac'&&heatOnly)).map(t=>'no-'+t).join(' ');
+   /* Keep only as many buttons as fit, dropping the least used first. */
+   const fit=Math.floor((W[z]-8)/61),keep=['light','fan','ac','purifier','vacuum','speaker','tv'].filter(t=>list(o[t]).length&&!(z=='living'&&t=='tv')).slice(0,fit);
+   return `<div class="room s-${z} ${list(o.light).length?'has-light':''} ${none}" data-r="${esc(k)}" style="flex:${W[z]} ${W[z]} 0;aspect-ratio:${W[z]}/276;--w:${W[z]};background:linear-gradient(${COL[z][0]} 80.4%,${COL[z][1]} 80.4%)"><svg viewBox="0 0 ${W[z]} 276" aria-hidden="true">${SCENES[z]()}</svg><div class="dim"></div>`
+   +(z=='living'&&o.tv?`<svg viewBox="0 0 460 276" style="pointer-events:none"><rect class="hit" data-more="${esc(o.tv)}" tabindex="0" role="button" aria-label="TV" x="300" y="110" width="124" height="82" fill="transparent" style="pointer-events:all"/></svg>`:'')
+   +`<div class="name">${name}</div>`+(info?`<button class="temp ${z=='entrance'?'low':''}" data-more="${esc(info)}"></button>`:'')
+   +`<div class="btns">${BTN.filter(b=>keep.includes(b[0])).map(([t,i,n])=>{if(t=='ac'&&heatOnly){i='mdi:thermostat';n='Heating'}return `<button class="btn" data-t="${t}" data-e="${esc(list(o[t]).join(','))}" aria-label="${name} ${n}" title="${n}"><ha-icon icon="${i}"></ha-icon></button>`}).join('')}</div></div>`};
+  const widest=Math.max(...rows.map(r=>r.reduce((t,k)=>t+W[this._room(k).scene],0)));
   this.shadowRoot.innerHTML=`<style>${CSS}</style><div class="page ${m}"><svg class="hills" viewBox="0 0 1200 800" preserveAspectRatio="none"><path d="M0 60Q200 0 420 50T860 40T1200 50V800H0z" fill="#7f9a90"/></svg><div class="wrap"><div class="orb"></div><div class="head"><div class="clock"></div><div class="date"></div><div class="right">`
    +(c.all_off?'<button class="stat" data-alloff><ha-icon icon="mdi:power"></ha-icon><span>All off</span></button>':'')
    +(door?`<button class="stat" data-more="${esc(door)}"><ha-icon class="di"></ha-icon><span class="dl"></span></button>`:'')
    +(chart?`<button class="stat" data-more="${esc(chart)}"><svg viewBox="0 0 120 34" class="sp"></svg><span class="tl"></span></button>`:'')
-   +`</div></div><div class="house">${this._rows(m).map(r=>`<div class="row">${r.map(room).join('')}</div>`).join('')}</div></div></div>`;
+   +`</div></div><div class="house" style="${m=='wide'&&widest<1000?`width:${widest/12}%;margin:0 auto`:''}">${rows.map(r=>`<div class="row">${r.map(room).join('')}</div>`).join('')}</div></div></div>`;
   const q=s=>this.shadowRoot.querySelectorAll(s);
   q('[data-more]').forEach(e=>{e.addEventListener('click',()=>this._more(e.dataset.more));if(e.tagName=='rect')e.addEventListener('keydown',v=>{if(v.key=='Enter'||v.key==' '){v.preventDefault();this._more(e.dataset.more)}})});
-  q('.btn').forEach(b=>{let t,held;b.addEventListener('pointerdown',()=>{held=false;t=setTimeout(()=>{held=true;this._more(b.dataset.e)},550)});['pointerup','pointerleave','pointercancel'].forEach(v=>b.addEventListener(v,()=>clearTimeout(t)));b.addEventListener('contextmenu',v=>v.preventDefault());b.addEventListener('click',()=>{if(held){held=false;return}this._tap(b.dataset.t,b.dataset.e)})});
+  q('.btn').forEach(b=>{let t,held;b.addEventListener('pointerdown',()=>{held=false;t=setTimeout(()=>{held=true;this._more(b.dataset.e.split(',')[0])},550)});['pointerup','pointerleave','pointercancel'].forEach(v=>b.addEventListener(v,()=>clearTimeout(t)));b.addEventListener('contextmenu',v=>v.preventDefault());b.addEventListener('click',()=>{if(held){held=false;return}this._tap(b.dataset.t,b.dataset.e)})});
   const a=this.shadowRoot.querySelector('[data-alloff]');
-  a?.addEventListener('click',()=>{const s=a.querySelector('span');clearTimeout(this._at);const reset=()=>{a.classList.remove('arm');s.textContent='All off'};if(a.classList.contains('arm')){reset();this._h.callService('homeassistant','turn_on',{entity_id:c.all_off})}else{a.classList.add('arm');s.textContent='Tap again';this._at=setTimeout(reset,4000)}});
+  a?.addEventListener('click',()=>{const s=a.querySelector('span');clearTimeout(this._at);const reset=()=>{a.classList.remove('arm');s.textContent='All off'};if(a.classList.contains('arm')){reset();this._allOff()}else{a.classList.add('arm');s.textContent='Tap again';this._at=setTimeout(reset,4000)}});
   this._tick();if(this._h){this._update();this._hist()}
  }
- _tap(t,e){const s=this._s(e);if(!s||s.state=='unavailable'||!TOGGLE.includes(t))return this._more(e);this._h.callService('homeassistant','toggle',{entity_id:e})}
+ _tap(t,e){
+  const ids=e.split(','),live=ids.filter(i=>this._s(i)&&this._s(i).state!='unavailable');
+  if(!live.length||!TOGGLE.includes(t))return this._more(ids[0]);
+  /* Several lights act as one: if any is on, turn them all off. */
+  this._h.callService('homeassistant',live.some(i=>this._s(i).state=='on')?'turn_off':'turn_on',{entity_id:live});
+ }
+ _allOff(){
+  const c=this._r;if(typeof c.all_off=='string')return this._h.callService('homeassistant','turn_on',{entity_id:c.all_off});
+  const of=t=>Object.values(c.rooms).flatMap(o=>list(o[t])),call=(d,ids)=>{ids=[...new Set(ids)].filter(i=>this._s(i)&&!DEAD.includes(this._s(i).state));if(ids.length)this._h.callService(d,'turn_off',{entity_id:ids})};
+  call('homeassistant',[...of('light'),...of('fan')]);call('climate',of('ac'));
+ }
  _tick(){
   const r=this.shadowRoot,k=r?.querySelector('.clock');if(!k)return;
   const n=this._c.preview_time?new Date(this._c.preview_time):new Date(),tz=this._h?.config?.time_zone,f=o=>new Intl.DateTimeFormat('en-GB',{timeZone:tz,...o}).format(n);
   const c=f({hour:'2-digit',minute:'2-digit'});if(c===k.textContent)return;
+  if(k.textContent&&this._isAuto()&&this._resolve())return this._build();
   k.textContent=c;this._date=f({weekday:'long',day:'numeric',month:'short'});
   const [h,m]=c.split(':').map(Number),x=((h+m/60-7+24)%24)%12/12;r.querySelector('.orb').style.left=44+x*14+'%';
   if(this._h)this._update();
  }
  _update(){
-  const r=this.shadowRoot,c=this._c,p=r.querySelector('.page');if(!p)return;
-  const list=x=>[].concat(x||[]),on=id=>list(id).some(i=>this._s(i)?.state=='on'),na=i=>!this._s(i)||['unavailable','unknown'].includes(this._s(i).state);
+  const r=this.shadowRoot,c=this._r,p=r.querySelector('.page');if(!p||!r.querySelector('.clock'))return;
+  const on=id=>list(id).some(i=>this._s(i)?.state=='on'),na=i=>!this._s(i)||['unavailable','unknown'].includes(this._s(i).state);
   const num=id=>{const v=parseFloat(this._s(id)?.state);return isNaN(v)?null:v.toFixed(0)};
-  const w=this._s(c.weather),el=this._s('sun.sun')?.attributes.elevation??30,ph=c.phase||(el>6?'day':el>-6?'dusk':'night'),ws=w?.state||'',wt=w?.attributes.temperature;
+  const w=this._s(c.weather),el=this._s('sun.sun')?.attributes.elevation??30,ph=this._c.phase||(el>6?'day':el>-6?'dusk':'night'),ws=w?.state||'',wt=w?.attributes.temperature;
   p.classList.toggle('dusk',ph=='dusk');p.classList.toggle('night',ph=='night');p.classList.toggle('cloudy',!!w&&!/sunny|clear/.test(ws));p.classList.toggle('wet',/rain|pour|lightning/.test(ws));
   const sm=t=>Object.assign(document.createElement('small'),{textContent:t});
   r.querySelector('.date').replaceChildren(this._date||'',sm(w?`${wt!=null?Math.round(wt)+'°, ':''}${ws.replace('partlycloudy','partly cloudy').replace(/-/g,' ')}`:''));
-  const ds=this._s(c.rooms.entrance?.door)?.state,open=ds=='on',di=r.querySelector('.di');
+  const ds=this._s(Object.values(c.rooms).map(o=>o.door).find(Boolean))?.state,open=ds=='on',di=r.querySelector('.di');
   if(di){di.setAttribute('icon',open?'mdi:door-open':'mdi:door-closed');r.querySelector('.dl').textContent=open?'Door open':ds=='off'?'Door closed':'Door unknown'}
   const tl=r.querySelector('.tl');if(tl){const v=num(c.history_sensor);tl.textContent=(c.history_name||'Living')+' '+(v!=null?v+'°':'–')}
-  const vs=Object.values(c.rooms).map(o=>o?.vacuum).filter(Boolean).map(i=>this._s(i)?.state),away=vs.some(s=>['cleaning','returning','paused'].includes(s));
+  const vs=Object.values(c.rooms).flatMap(o=>list(o.vacuum)).map(i=>this._s(i)?.state),away=vs.some(s=>['cleaning','returning','paused'].includes(s));
+  const roam=Object.keys(c.rooms).find(k=>c.rooms[k].scene=='living');
   r.querySelectorAll('.room').forEach(e=>{
-   const k=e.dataset.r,o=this._room(k),t=(n,v)=>e.classList.toggle(n,!!v),acs=this._s(o.ac)?.state;
+   const k=e.dataset.r,o=this._room(k),z=o.scene,t=(n,v)=>e.classList.toggle(n,!!v),acs=this._s(o.ac)?.state;
    t('light-on',on(o.light));t('fan-on',on(o.fan));t('ac-on',acs&&!['off','unavailable','unknown'].includes(acs));
    t('tv-on',o.tv&&!na(o.tv)&&!['off','standby'].includes(this._s(o.tv).state));t('music',list(o.music).some(i=>this._s(i)?.state=='playing'));t('motion',on(o.motion));
-   t('pur-on',on(o.purifier));t('pur-na',o.purifier&&na(o.purifier));t('cleaning',k=='living'&&away);t('away',away);t('door-open',o.door&&open);
+   t('pur-on',on(o.purifier));t('pur-na',o.purifier&&na(o.purifier));t('cleaning',k===roam&&away);t('away',away);t('door-open',o.door&&open);
    const T=e.querySelector('.temp');
    if(T){
     let a='',b='';
-    if(k=='entrance'&&o.door)a=open?'Open':ds=='off'?'Closed':'–';
-    else{const v=o.temperature?num(o.temperature):k=='balcony'&&wt!=null?Math.round(wt):null,h=o.humidity&&num(o.humidity),pm=o.pm25&&num(o.pm25);a=v!=null?v+'°':'–';b=h!=null&&h!==undefined?h+'%':pm!=null&&pm!==undefined?'PM2.5 '+pm:''}
+    if(z=='entrance'&&o.door)a=open?'Open':ds=='off'?'Closed':'–';
+    else{const v=o.temperature?num(o.temperature):z=='balcony'&&wt!=null?Math.round(wt):null,h=o.humidity&&num(o.humidity),pm=o.pm25&&num(o.pm25);a=v!=null?v+'°':'';b=h!=null&&h!==undefined?h+'%':pm!=null&&pm!==undefined?'PM2.5 '+pm:''}
     T.replaceChildren(a,sm(b));
    }
-   e.querySelectorAll('.btn').forEach(b=>{const s=this._s(b.dataset.e)?.state,x=na(b.dataset.e),A=!x&&!['off','docked','idle','standby'].includes(s);b.classList.toggle('on',A);b.classList.toggle('na',x);if(TOGGLE.includes(b.dataset.t))b.setAttribute('aria-pressed',A)});
+   e.querySelectorAll('.btn').forEach(b=>{const ids=b.dataset.e.split(','),x=ids.every(na),A=ids.some(i=>!na(i)&&!['off','docked','idle','standby'].includes(this._s(i).state));b.classList.toggle('on',A);b.classList.toggle('na',x);if(TOGGLE.includes(b.dataset.t))b.setAttribute('aria-pressed',A)});
   });
  }
  async _hist(){
-  const id=this._c.history_sensor;if(!this._h||!id)return;
+  const id=this._r?.history_sensor;if(!this._h||!id)return;
   try{
    const d=await this._h.callWS({type:'history/history_during_period',start_time:new Date(Date.now()-864e5).toISOString(),entity_ids:[id],minimal_response:true,no_attributes:true});
    const p=(d[id]||[]).map(x=>[x.lu||x.lc,+x.s]).filter(x=>!isNaN(x[1]));if(!p.length)return;
