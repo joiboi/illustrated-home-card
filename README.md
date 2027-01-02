@@ -24,7 +24,7 @@ The original idea and design are by [u/spsneo on Reddit](https://www.reddit.com/
 | **Your rooms, drawn for you** | 13 drawings, from living room and kids' room to pantry and garden, picked from your Home Assistant areas |
 | **Only the devices you have** | Lamps, fans, ACs, TVs, speakers, air purifiers, cameras and the robot's dock appear when a room has one |
 | **Live details** | Lights glow, fans spin, the AC blows, music notes float, a person sits down when there's motion and the robot sets off to clean |
-| **Controls** | Tap to switch lights, fans and purifiers. Tap other devices for their controls. "All off" needs a second tap |
+| **Controls** | Tap a drawn lamp, fan, AC, purifier, TV or speaker to switch it, or use the buttons. "All off" needs a second tap |
 | **Sky and weather** | Day, dusk and night follow the sun, and it rains outside when your weather says so |
 | **Cameras** | Tap the entrance, balcony or garden to see its cameras |
 | **Solar and battery** *(optional)* | Solar, grid and battery level at the top |

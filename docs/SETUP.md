@@ -3,6 +3,7 @@
 [Back to the README](../README.md)
 
 - [Automatic setup](#automatic-setup)
+- [Tapping the drawings](#tapping-the-drawings)
 - [Cameras](#cameras)
 - [Solar and battery](#solar-and-battery)
 - [Manual setup](#manual-setup)
@@ -38,6 +39,22 @@ rooms:
     purifier: fan.bedroom_purifier
   garage: false           # hide this room
 ```
+
+## Tapping the drawings
+
+Tap a device in the picture to switch it. Hold it to open its details.
+
+| Drawing | Tap |
+| --- | --- |
+| Lamp | All the room's lights on or off |
+| Fan, air purifier | On or off |
+| AC | Off, or back on in its last mode. Without a known last mode it uses cooling |
+| TV | On or off |
+| Speaker | Pause or play |
+| Robot's dock | Opens its controls |
+| Camera | Opens the room's cameras |
+
+If a device can't do that, or is unavailable, its details open instead. Many TVs can't be switched on once they are off the network. The buttons work as before: light, fan and purifier buttons switch, and the others open controls.
 
 ## Cameras
 
@@ -98,7 +115,7 @@ The drawings are `living`, `dining`, `bedroom`, `kids`, `guest`, `kitchen`, `pan
 | `motion` | living, bedroom | Shows a person. |
 | `music` | all | Shows notes above the speaker while playing. |
 | `speaker` | all | Speaker, and a button for its controls. |
-| `tv` | all | Screen that lights up. Tap it, or its button in smaller rooms, for controls. Not drawn on the balcony or in the garden. |
+| `tv` | all | Screen that lights up. Tap it to switch it, or hold it or tap its button in smaller rooms for controls. Not drawn on the balcony or in the garden. |
 | `vacuum` | all | Button and dock. The robot roams the living room while cleaning. |
 | `door` | entrance | Opens and closes the door. |
 

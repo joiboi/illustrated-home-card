@@ -1,6 +1,6 @@
 /* Illustrated Home Card: rooms drawn as a doll's house, driven by live Home Assistant states. */
 (()=>{
-const VERSION='1.4.3';
+const VERSION='1.5.0';
 const R=(x,y,w,h,f,rx=0,o='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${f}" ${o}/>`;
 const C=(x,y,r,f,o='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${o}/>`;
 const P=(d,f,o='')=>`<path d="${d}" fill="${f}" ${o}/>`;
@@ -131,6 +131,8 @@ const BTN=[['ac','mdi:air-conditioner','AC'],['purifier','mdi:air-purifier','Air
 /* Where the TV can be tapped in rooms that draw one; other rooms get a button. */
 const TV={living:[300,110,124,82],bedroom:[366,96,74,56],kids:[366,96,74,56],guest:[366,96,74,56],study:[232,98,72,54],other:[124,88,74,54]};
 const ENERGY=[['solar','mdi:solar-power','Solar'],['grid','mdi:transmission-tower','Grid'],['battery_level','mdi:battery','Battery']];
+/* Drawn devices you can tap: [kind, class in the drawing, label]. Later ones sit on top. */
+const DRAWN=[['light','lampset','light'],['fan','fan','fan'],['tv','tvset','TV'],['ac','ac','AC'],['purifier','pur','air purifier'],['vacuum','dock','robot vacuum'],['camera','cam','cameras'],['speaker','spk','speaker']];
 const TOGGLE=['light','fan','purifier'];
 
 /* ---------- Automatic setup: turn Home Assistant areas and devices into rooms ---------- */
@@ -267,7 +269,9 @@ const CSS=`
 .btn:active{transform:scale(.94)}
 .btn ha-icon{--mdc-icon-size:max(21px,calc(25/var(--w)*100cqw));display:flex}
 .btn.on{background:#ffdc78}.btn.na{opacity:.4}
-.hit{cursor:pointer}
+.hits{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hit{cursor:pointer;fill:transparent;pointer-events:all;touch-action:manipulation;-webkit-touch-callout:none}
+[data-drawn]:active{fill:rgba(255,255,255,.35)}
 .no-fan .fan,.no-ac .ac,.no-purifier .pur,.no-vacuum .dock,.no-tv .tvset,.no-light .lampset,.no-speaker .spk,.no-camera .cam{display:none}
 .blades{animation:spin .5s linear infinite;animation-play-state:paused}.fan-on .blades{animation-play-state:running}
 @keyframes spin{0%{transform:scaleX(1)}50%{transform:scaleX(.15)}100%{transform:scaleX(1)}}
@@ -353,9 +357,8 @@ class IllustratedHomeCard extends HTMLElement{
    const none=['light','fan','ac','purifier','vacuum','tv','speaker','camera'].filter(t=>!list(o[t]).length||(t=='ac'&&heatOnly)).map(t=>'no-'+t).join(' ');
    const keep=this._buttons(k),open=list(o.camera).length&&[...OPEN,'entrance'].includes(z);
    return `<div class="room s-${z} ${list(o.light).length?'has-light':''} ${none}" data-r="${esc(k)}" style="flex:${W[z]} ${W[z]} 0;aspect-ratio:${W[z]}/276;--w:${W[z]};background:linear-gradient(${wall[0]} 80.4%,${wall[1]} 80.4%)"><svg viewBox="0 0 ${W[z]} 276" aria-hidden="true">${z=='bedroom'?DECOR[v%4]():''}${look(z,v,SCENES[z]()+PROPS[z]())}${z=='entrance'?cctv(142,62):cctv(W[z]-36,88)}</svg><div class="dim"></div>`
-   +(TV[z]&&o.tv?`<svg viewBox="0 0 ${W[z]} 276" style="pointer-events:none"><rect class="hit" data-more="${esc(o.tv)}" tabindex="0" role="button" aria-label="${name} TV" x="${TV[z][0]}" y="${TV[z][1]}" width="${TV[z][2]}" height="${TV[z][3]}" fill="transparent" style="pointer-events:all"/></svg>`:'')
    +(open?`<svg viewBox="0 0 ${W[z]} 276" style="pointer-events:none"><rect class="hit" data-cams="${esc(k)}" tabindex="0" role="button" aria-label="${name} cameras" x="0" y="44" width="${W[z]}" height="174" fill="transparent" style="pointer-events:all"/></svg>`:'')
-   +`<div class="name">${name}</div>`+(info?`<button class="temp ${z=='entrance'?'low':''}" data-more="${esc(info)}"></button>`:'')
+   +`<svg class="hits" viewBox="0 0 ${W[z]} 276"></svg><div class="name">${name}</div>`+(info?`<button class="temp ${z=='entrance'?'low':''}" data-more="${esc(info)}"></button>`:'')
    +`<div class="btns">${BTN.filter(b=>keep.includes(b[0])).map(([t,i,n])=>{if(t=='ac'&&heatOnly){i='mdi:thermostat';n='Heating'}return `<button class="btn" data-t="${t}" data-e="${esc(list(o[t]).join(','))}" aria-label="${name} ${n}" title="${n}"><ha-icon icon="${i}"></ha-icon></button>`}).join('')}</div></div>`};
   /* Shrink the house until every row fits on the screen. */
   const fill=m=='wide'?Math.min(1,.46/rows.reduce((t,r)=>t+276/r.reduce((u,k)=>u+W[this._room(k).scene],0),0)):1;
@@ -367,11 +370,58 @@ class IllustratedHomeCard extends HTMLElement{
    +`</div></div><div class="house">${rows.map(r=>`<div class="row">${r.map(room).join('')}</div>`).join('')}</div></div></div>`;
   const q=s=>this.shadowRoot.querySelectorAll(s);
   q('[data-more]').forEach(e=>{e.addEventListener('click',()=>this._more(e.dataset.more));if(e.tagName=='rect')e.addEventListener('keydown',v=>{if(v.key=='Enter'||v.key==' '){v.preventDefault();this._more(e.dataset.more)}})});
-  q('.btn').forEach(b=>{let t,held;b.addEventListener('pointerdown',()=>{held=false;t=setTimeout(()=>{held=true;this._more(b.dataset.e.split(',')[0])},550)});['pointerup','pointerleave','pointercancel'].forEach(v=>b.addEventListener(v,()=>clearTimeout(t)));b.addEventListener('contextmenu',v=>v.preventDefault());b.addEventListener('click',()=>{if(held){held=false;return}this._tap(b.dataset.t,b.dataset.e,b.closest('.room').dataset.r)})});
+  /* Tap acts, hold opens the device's details. */
+  const press=(b,tap)=>{let t,held;const ids=b.dataset.e.split(','),k=b.closest('.room').dataset.r;
+   b.addEventListener('pointerdown',()=>{held=false;t=setTimeout(()=>{held=true;this._more(ids[0])},550)});['pointerup','pointerleave','pointercancel'].forEach(v=>b.addEventListener(v,()=>clearTimeout(t)));
+   b.addEventListener('contextmenu',v=>v.preventDefault());b.addEventListener('click',()=>{if(held){held=false;return}tap(b.dataset.t,b.dataset.e,k)});
+   if(b.tagName!='BUTTON')b.addEventListener('keydown',v=>{if(v.key=='Enter'||v.key==' '){v.preventDefault();tap(b.dataset.t,b.dataset.e,k)}})};
+  q('.btn').forEach(b=>press(b,(...a)=>this._tap(...a)));
+  q('.room').forEach(e=>this._hits(e));
+  q('[data-drawn]').forEach(b=>press(b,(...a)=>this._switch(...a)));
   q('[data-cams]').forEach(e=>{e.addEventListener('click',()=>this._cams(e.dataset.cams));e.addEventListener('keydown',v=>{if(v.key=='Enter'||v.key==' '){v.preventDefault();this._cams(e.dataset.cams)}})});
   const a=this.shadowRoot.querySelector('[data-alloff]');
   a?.addEventListener('click',()=>{const s=a.querySelector('span');clearTimeout(this._at);const reset=()=>{a.classList.remove('arm');s.textContent='All off'};if(a.classList.contains('arm')){reset();this._allOff()}else{a.classList.add('arm');s.textContent='Tap again';this._at=setTimeout(reset,4000)}});
   this._tick();if(this._h){this._update();this._hist()}
+ }
+ /* Lay a tap area over each drawn device. Glows, air and music notes don't count as part of it. */
+ _hits(el){
+  const k=el.dataset.r,o=this._room(k),w=W[o.scene],min=Math.min(72,Math.max(44,32*w/(el.clientWidth||w)));let out='';
+  for(const [t,c,n] of DRAWN){
+   const ids=list(o[t]),g=el.querySelector('svg .'+c);
+   if(!ids.length||!g||getComputedStyle(g).display=='none')continue;
+   let b=[];
+   if(t=='fan'){const x=+g.firstElementChild.getAttribute('x')+1.5;b=[[x-42,0,x+42,42]]}
+   else el.querySelectorAll(`svg .${c} :is(rect,circle,path)`).forEach(e=>{
+    if(e.matches('.glow,.tvglow')||e.closest('.air,.puff,.notes,.screen'))return;
+    const r=e.getBBox(),m=e.closest('[transform]')?.transform.baseVal.consolidate()?.matrix||{a:1,d:1,e:0,f:0};
+    b.push([r.x*m.a+m.e,r.y*m.d+m.f,(r.x+r.width)*m.a+m.e,(r.y+r.height)*m.d+m.f]);
+   });
+   /* Parts that touch become one area, so two bedside lamps stay separate. */
+   for(let i=0;i<b.length;i++)for(let j=i+1;j<b.length;j++){const p=b[i],q=b[j];if(p[0]<=q[2]+3&&q[0]<=p[2]+3&&p[1]<=q[3]+3&&q[1]<=p[3]+3){b[i]=[Math.min(p[0],q[0]),Math.min(p[1],q[1]),Math.max(p[2],q[2]),Math.max(p[3],q[3])];b.splice(j,1);i=-1;break}}
+   b.forEach(([x,y,X,Y],i)=>{const gx=Math.max(4,(min-X+x)/2),gy=Math.max(4,(min-Y+y)/2);
+    out+=`<rect class="hit" data-drawn data-t="${t}" data-e="${esc(ids.join(','))}" ${i?'aria-hidden="true"':`tabindex="0" role="button" aria-label="${esc(o.name)} ${n}"`} x="${x-gx}" y="${y-gy}" width="${X-x+2*gx}" height="${Y-y+2*gy}" rx="8"/>`});
+  }
+  el.querySelector('.hits').innerHTML=out;
+ }
+ /* Tapping a drawn device switches it. Anything that can't be switched opens its details instead. */
+ _switch(t,e,k){
+  const id=e.split(',')[0],x=this._s(id),f=x?.attributes.supported_features||0,call=(d,s,more)=>this._h.callService(d,s,{entity_id:id,...more});
+  if(TOGGLE.includes(t)||t=='camera')return this._tap(t,e,k);
+  if(x&&!DEAD.includes(x.state)){
+   if(t=='ac'){
+    if(!id.startsWith('climate.'))return this._h.callService('homeassistant','toggle',{entity_id:id});
+    const modes=x.attributes.hvac_modes||[],last=x.attributes.last_on_operation||this._mem?.[id];
+    if(x.state!='off'){(this._mem??={})[id]=x.state;if(modes.includes('off'))return call('climate','set_hvac_mode',{hvac_mode:'off'})}
+    else{const m=modes.includes(last)&&last!='off'?last:modes.includes('cool')?'cool':null;if(m)return call('climate','set_hvac_mode',{hvac_mode:m})}
+   }
+   if(t=='tv'||t=='speaker'){
+    if(x.state=='off'){if(f&128)return call('media_player','turn_on')}
+    else if(t=='tv'){if(f&256)return call('media_player','turn_off')}
+    else if(x.state=='playing'&&f&1)return call('media_player','media_pause');
+    else if(x.state=='paused'&&f&16384)return call('media_player','media_play');
+   }
+  }
+  this._more(id);
  }
  _tap(t,e,k){
   if(t=='camera')return this._cams(k);
