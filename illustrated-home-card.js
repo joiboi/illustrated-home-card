@@ -1,6 +1,6 @@
 /* Illustrated Home Card: rooms drawn as a doll's house, driven by live Home Assistant states. */
 (()=>{
-const VERSION='1.5.0';
+const VERSION='1.6.0-preview';
 const R=(x,y,w,h,f,rx=0,o='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${f}" ${o}/>`;
 const C=(x,y,r,f,o='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${o}/>`;
 const P=(d,f,o='')=>`<path d="${d}" fill="${f}" ${o}/>`;
@@ -297,6 +297,33 @@ const CSS=`
 .cshot{position:relative;aspect-ratio:16/9;background:#2b3145;overflow:hidden}.cshot img{width:100%;height:100%;object-fit:cover;display:block}.cshot img:not([src]){visibility:hidden}
 .cshot span{position:absolute;left:10px;bottom:10px;background:rgba(0,0,0,.6);padding:4px 10px;border-radius:8px;font-size:15px}
 .cshot.load::after{content:"Loading"}.cshot.off::after{content:"No picture"}.cshot:is(.load,.off)::after{position:absolute;inset:0;display:grid;place-items:center;opacity:.75}
+.opens{cursor:pointer}.name[data-page]:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radius:4px}
+.sheet{position:fixed;inset:0;z-index:20;background:rgba(16,20,34,.55);display:grid;place-items:center;padding:24px;--bg:#fdf8ee;--box:#f1e8d8;--chip:#e2d4bd}
+.night .sheet{--bg:#1d2540;--box:#2a3354;--chip:#3b4670}
+.panel{width:min(100%,1040px);max-height:100%;overflow:auto;background:var(--bg);color:var(--ink);border-radius:20px;overscroll-behavior:contain}
+.narrow .sheet{padding:0;place-items:stretch}.narrow .panel{border-radius:0;height:100%}
+.pbar{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:12px;padding:10px 16px;background:var(--bg);font-size:24px}
+.pbar .read{margin-left:auto;display:flex;gap:4px;font-size:18px}
+.sheet button{all:unset;box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.sheet :is(button,input):focus-visible{outline:3px solid #e0902f;outline-offset:2px}
+.sheet .read button{padding:10px;border-radius:10px;font-weight:600}
+.sheet .pback{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--box);--mdc-icon-size:30px}
+.stagebg{--hh:clamp(120px,21vh,240px);height:var(--hh);overflow:hidden;display:flex;justify-content:center;position:relative}
+.hero{height:var(--hh);width:calc(var(--hh)*var(--w)/276);border-radius:0;overflow:visible}.hero .dim{display:none}
+.pbody{columns:280px 3;column-gap:12px;padding:16px 16px 4px}
+.pbox{background:var(--box);border-radius:16px;padding:14px 16px 16px;margin-bottom:12px;break-inside:avoid}.pbox.wide{column-span:all}.pbox.gone{opacity:.65}
+.ph{display:flex;align-items:center;gap:10px;min-height:40px;font-size:17px}.ph b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ph span{margin-left:auto;font-size:15px;opacity:.8;text-align:right;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.sheet .info{flex:none;width:40px;height:40px;margin:0 -10px 0 -4px;border-radius:50%;display:grid;place-items:center}
+.sheet .ptext{flex:none;padding:10px 14px;border-radius:12px;background:var(--chip);font-weight:600;font-size:15px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:10px;margin-top:6px}.pl.gone{opacity:.45}
+.sheet .pb{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;width:100%;padding:8px 12px;border-radius:14px;background:var(--chip);font-size:16px;font-weight:600;text-align:center;transition:background .15s,transform .1s}
+.sheet .pb.on{background:#ffdc78;color:#2b231c}.sheet .pb:active{transform:scale(.97)}.sheet .pb.big{margin-top:6px}
+.sheet .pb.round{width:56px;height:56px;border-radius:50%;padding:0;flex:none}
+.dial{display:flex;align-items:center;justify-content:space-between;margin:6px 0 12px}.dial strong{font-size:44px;font-weight:600;font-variant-numeric:tabular-nums}.dial.faint strong{opacity:.45}
+.chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(74px,1fr));gap:8px;margin-top:6px}
+.chips .pb{flex-direction:column;gap:2px;font-size:14px;padding:8px 4px;--mdc-icon-size:22px}.chips.small .pb{min-height:44px}.chips.small .pb ha-icon{display:none}.chips.small{margin-top:10px}
+.sub{font-size:14px;opacity:.8;margin:12px 0 -4px}
+.ps{display:flex;align-items:center;gap:10px;font-size:14px;margin-top:10px}.ps input{flex:1;min-width:0;height:36px;accent-color:#d99a1c;cursor:pointer}.ps output{width:3em;text-align:right}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}`;
 
 class IllustratedHomeCard extends HTMLElement{
@@ -334,8 +361,27 @@ class IllustratedHomeCard extends HTMLElement{
  getCardSize(){return 12}
  getGridOptions(){return{columns:'full'}}
  connectedCallback(){this.style.display='block';if(!this.shadowRoot)this.attachShadow({mode:'open'});this._ro=new ResizeObserver(()=>this._build());this._ro.observe(this);this._t=setInterval(()=>this._tick(),1000);this._ht=setInterval(()=>this._hist(),600000);this._build()}
- disconnectedCallback(){this._ro?.disconnect();clearInterval(this._t);clearInterval(this._ht);clearTimeout(this._at);this._closeCams()}
- _s(id){return this._h?.states[id]}
+ disconnectedCallback(){this._ro?.disconnect();clearInterval(this._t);clearInterval(this._ht);clearTimeout(this._at);this._closeCams();this._closeRoom()}
+ /* A state as the card should show it: what was just asked for, until Home Assistant confirms it or time runs out. */
+ _s(id){
+  const x=this._h?.states[id],w=this._want?.[id];if(!x||!w)return x;
+  const near=(k,v)=>v===x.attributes[k]||(['brightness','percentage','volume_level'].includes(k)&&Math.abs(v-x.attributes[k])<=(k=='volume_level'?.02:3));
+  if(Date.now()>w.until||((w.state==null||w.state===x.state)&&Object.entries(w.attributes||{}).every(([k,v])=>near(k,v)))){delete this._want[id];return x}
+  return{...x,state:w.state??x.state,attributes:{...x.attributes,...w.attributes}};
+ }
+ /* Show the result at once, then send the command. If it fails or nothing happens, the real state comes back. */
+ _hope(ids,patch,ms=8000){
+  for(const id of ids){const old=this._s(id)&&this._want?.[id];(this._want??={})[id]={state:patch.state??old?.state,attributes:{...old?.attributes,...patch.attributes},until:Date.now()+ms}}
+  setTimeout(()=>this._mode&&this._update(),ms+50);this._update();
+ }
+ async _call(domain,service,data,patch,{ms,retry}={}){
+  const ids=list(data.entity_id);if(patch)this._hope(ids,patch,ms);
+  const sent=ids.map(i=>[i,this._want?.[i]]);
+  try{await this._h.callService(domain,service,data)}
+  catch(e){console.warn('illustrated-home-card:',domain,service,e);sent.forEach(([i,w])=>{if(w&&this._want?.[i]===w)delete this._want[i]});if(this._mode)this._update();return}
+  /* Some lights miss a command, so ask once more if one hasn't followed. */
+  if(retry&&patch)setTimeout(()=>{const late=sent.filter(([i,w])=>{this._s(i);return w&&this._want?.[i]===w}).map(x=>x[0]);if(late.length)this._h.callService(domain,service,{...data,entity_id:late}).catch(()=>{})},4000);
+ }
  _room(k){return this._r.rooms[k]||{}}
  _more(id){if(id)this.dispatchEvent(new CustomEvent('hass-more-info',{detail:{entityId:id},bubbles:true,composed:true}))}
  /* Keep only as many buttons as fit, dropping the least used first. */
@@ -348,7 +394,7 @@ class IllustratedHomeCard extends HTMLElement{
  }
  _build(){
   const w=this.clientWidth;if(!w||!this._r)return;this.style.setProperty('--pw',w+'px');
-  const m=w<720?'narrow':'wide';if(m===this._mode)return;this._mode=m;this._closeCams();
+  const m=w<720?'narrow':'wide';if(m===this._mode)return;this._mode=m;this._closeCams();this._closeRoom();
   const c=this._r,door=Object.values(c.rooms).map(o=>o.door).find(Boolean),chart=c.history_sensor,rows=this._rows(m);
   if(!rows.length){this.shadowRoot.innerHTML=`<style>${CSS}</style><div class="page"><p class="empty">No rooms to draw yet. In Settings &gt; Areas, add your devices to rooms and they will appear here.</p></div>`;return}
   const room=k=>{
@@ -358,7 +404,7 @@ class IllustratedHomeCard extends HTMLElement{
    const keep=this._buttons(k),open=list(o.camera).length&&[...OPEN,'entrance'].includes(z);
    return `<div class="room s-${z} ${list(o.light).length?'has-light':''} ${none}" data-r="${esc(k)}" style="flex:${W[z]} ${W[z]} 0;aspect-ratio:${W[z]}/276;--w:${W[z]};background:linear-gradient(${wall[0]} 80.4%,${wall[1]} 80.4%)"><svg viewBox="0 0 ${W[z]} 276" aria-hidden="true">${z=='bedroom'?DECOR[v%4]():''}${look(z,v,SCENES[z]()+PROPS[z]())}${z=='entrance'?cctv(142,62):cctv(W[z]-36,88)}</svg><div class="dim"></div>`
    +(open?`<svg viewBox="0 0 ${W[z]} 276" style="pointer-events:none"><rect class="hit" data-cams="${esc(k)}" tabindex="0" role="button" aria-label="${name} cameras" x="0" y="44" width="${W[z]}" height="174" fill="transparent" style="pointer-events:all"/></svg>`:'')
-   +`<svg class="hits" viewBox="0 0 ${W[z]} 276"></svg><div class="name">${name}</div>`+(info?`<button class="temp ${z=='entrance'?'low':''}" data-more="${esc(info)}"></button>`:'')
+   +`<svg class="hits" viewBox="0 0 ${W[z]} 276"></svg><div class="name" ${this._hasPage(k)?`role="button" tabindex="0" data-page aria-label="Open ${name}"`:''}>${name}</div>`+(info?`<button class="temp ${z=='entrance'?'low':''}" data-more="${esc(info)}"></button>`:'')
    +`<div class="btns">${BTN.filter(b=>keep.includes(b[0])).map(([t,i,n])=>{if(t=='ac'&&heatOnly){i='mdi:thermostat';n='Heating'}return `<button class="btn" data-t="${t}" data-e="${esc(list(o[t]).join(','))}" aria-label="${name} ${n}" title="${n}"><ha-icon icon="${i}"></ha-icon></button>`}).join('')}</div></div>`};
   /* Shrink the house until every row fits on the screen. */
   const fill=m=='wide'?Math.min(1,.46/rows.reduce((t,r)=>t+276/r.reduce((u,k)=>u+W[this._room(k).scene],0),0)):1;
@@ -376,7 +422,11 @@ class IllustratedHomeCard extends HTMLElement{
    b.addEventListener('contextmenu',v=>v.preventDefault());b.addEventListener('click',()=>{if(held){held=false;return}tap(b.dataset.t,b.dataset.e,k)});
    if(b.tagName!='BUTTON')b.addEventListener('keydown',v=>{if(v.key=='Enter'||v.key==' '){v.preventDefault();tap(b.dataset.t,b.dataset.e,k)}})};
   q('.btn').forEach(b=>press(b,(...a)=>this._tap(...a)));
-  q('.room').forEach(e=>this._hits(e));
+  q('.room').forEach(e=>{
+   this._hits(e);const k=e.dataset.r;if(!this._hasPage(k))return;
+   e.classList.add('opens');e.addEventListener('click',v=>{if(!v.target.closest('button,.hit'))this._open(k)});
+   e.querySelector('[data-page]').addEventListener('keydown',v=>{if(v.key=='Enter'||v.key==' '){v.preventDefault();this._open(k)}});
+  });
   q('[data-drawn]').forEach(b=>press(b,(...a)=>this._switch(...a)));
   q('[data-cams]').forEach(e=>{e.addEventListener('click',()=>this._cams(e.dataset.cams));e.addEventListener('keydown',v=>{if(v.key=='Enter'||v.key==' '){v.preventDefault();this._cams(e.dataset.cams)}})});
   const a=this.shadowRoot.querySelector('[data-alloff]');
@@ -405,20 +455,20 @@ class IllustratedHomeCard extends HTMLElement{
  }
  /* Tapping a drawn device switches it. Anything that can't be switched opens its details instead. */
  _switch(t,e,k){
-  const id=e.split(',')[0],x=this._s(id),f=x?.attributes.supported_features||0,call=(d,s,more)=>this._h.callService(d,s,{entity_id:id,...more});
+  const id=e.split(',')[0],x=this._s(id),f=x?.attributes.supported_features||0,call=(d,s,state,more)=>this._call(d,s,{entity_id:id,...more},{state},{ms:12000});
   if(TOGGLE.includes(t)||t=='camera')return this._tap(t,e,k);
   if(x&&!DEAD.includes(x.state)){
    if(t=='ac'){
-    if(!id.startsWith('climate.'))return this._h.callService('homeassistant','toggle',{entity_id:id});
+    if(!id.startsWith('climate.'))return call('homeassistant','toggle',x.state=='on'?'off':'on');
     const modes=x.attributes.hvac_modes||[],last=x.attributes.last_on_operation||this._mem?.[id];
-    if(x.state!='off'){(this._mem??={})[id]=x.state;if(modes.includes('off'))return call('climate','set_hvac_mode',{hvac_mode:'off'})}
-    else{const m=modes.includes(last)&&last!='off'?last:modes.includes('cool')?'cool':null;if(m)return call('climate','set_hvac_mode',{hvac_mode:m})}
+    if(x.state!='off'){(this._mem??={})[id]=x.state;if(modes.includes('off'))return call('climate','set_hvac_mode','off',{hvac_mode:'off'})}
+    else{const m=modes.includes(last)&&last!='off'?last:modes.includes('cool')?'cool':null;if(m)return call('climate','set_hvac_mode',m,{hvac_mode:m})}
    }
    if(t=='tv'||t=='speaker'){
-    if(x.state=='off'){if(f&128)return call('media_player','turn_on')}
-    else if(t=='tv'){if(f&256)return call('media_player','turn_off')}
-    else if(x.state=='playing'&&f&1)return call('media_player','media_pause');
-    else if(x.state=='paused'&&f&16384)return call('media_player','media_play');
+    if(x.state=='off'){if(f&128)return call('media_player','turn_on',t=='tv'?'on':'idle')}
+    else if(t=='tv'){if(f&256)return call('media_player','turn_off','off')}
+    else if(x.state=='playing'&&f&1)return call('media_player','media_pause','paused');
+    else if(x.state=='paused'&&f&16384)return call('media_player','media_play','playing');
    }
   }
   this._more(id);
@@ -428,7 +478,87 @@ class IllustratedHomeCard extends HTMLElement{
   const ids=e.split(','),live=ids.filter(i=>this._s(i)&&this._s(i).state!='unavailable');
   if(!live.length||!TOGGLE.includes(t))return this._more(ids[0]);
   /* Several lights act as one: if any is on, turn them all off. */
-  this._h.callService('homeassistant',live.some(i=>this._s(i).state=='on')?'turn_off':'turn_on',{entity_id:live});
+  const off=live.some(i=>this._s(i).state=='on');
+  this._call('homeassistant',off?'turn_off':'turn_on',{entity_id:live},{state:off?'off':'on'},{retry:t=='light'});
+ }
+ /* ---- a page for one room ---- */
+ _hasPage(k){const o=this._room(k);return ['light','fan','purifier','ac','tv','speaker','music','vacuum','camera'].some(t=>list(o[t]).length)}
+ _open(k){
+  this._closeRoom();const o=this._room(k),root=this.shadowRoot,tile=[...root.querySelectorAll('.house .room')].find(e=>e.dataset.r===k);
+  const d=document.createElement('div');d.className='sheet';d.innerHTML=`<div class="panel" role="dialog" aria-modal="true" aria-label="${esc(o.name)}"><div class="pbar"><button class="pback" data-close aria-label="Back to home"><ha-icon icon="mdi:chevron-left"></ha-icon></button><b>${esc(o.name)}</b><span class="read"></span></div><div class="stagebg" style="background:${tile.style.background}"></div><div class="pbody"></div></div>`;
+  const hero=tile.cloneNode(true);hero.classList.add('hero');hero.classList.remove('opens');hero.style.background='none';hero.style.flex='none';hero.querySelectorAll('.btns,.hits,.name,.temp,svg:has([data-cams])').forEach(e=>e.remove());d.querySelector('.stagebg').append(hero);
+  root.querySelector('.page').append(d);this._page={k,d,back:root.activeElement,html:''};
+  d.addEventListener('click',e=>{
+   if(e.target===d||e.target.closest('[data-close]'))return this._closeRoom(true);
+   const b=e.target.closest('[data-act]');if(b)this._page.acts[b.dataset.act]?.();
+  });
+  d.addEventListener('pointerdown',e=>{if(e.target.matches('input'))this._page.drag=true});
+  d.addEventListener('pointerup',()=>{if(this._page)this._page.drag=false});d.addEventListener('pointercancel',()=>{if(this._page)this._page.drag=false});
+  d.addEventListener('change',e=>{if(!e.target.matches('input')||!this._page)return;this._page.drag=false;this._page.acts[e.target.dataset.slide]?.(+e.target.value)});
+  d.addEventListener('keydown',e=>{
+   if(e.key=='Escape'){e.stopPropagation();this._closeRoom(true)}
+   if(e.key=='Tab'){const f=[...d.querySelectorAll('button:not(:disabled),input')],i=f.indexOf(root.activeElement);e.preventDefault();f[(i+(e.shiftKey?-1:1)+f.length)%f.length]?.focus()}});
+  this._update();d.querySelector('.pback').focus({preventScroll:true});
+ }
+ _closeRoom(focus){const p=this._page;this._page=null;if(!p)return;p.d.remove();if(focus)p.back?.focus?.({preventScroll:true})}
+ _drawPage(){
+  const P=this._page;if(!P||P.drag)return;
+  const o=this._room(P.k),acts=[],act=f=>acts.push(f)-1,s=i=>this._s(i),dead=i=>!s(i)||DEAD.includes(s(i).state),has=(i,bit)=>!!((s(i)?.attributes.supported_features||0)&bit);
+  const nice=t=>{t=String(t).replace(/_/g,' ');return t.charAt(0).toUpperCase()+t.slice(1)};
+  const label=i=>{const n=String(s(i)?.attributes.friendly_name||i.split('.')[1]).replace(/_/g,' ').trim(),r=o.name.toLowerCase();return nice(n.toLowerCase().startsWith(r+' ')?n.slice(r.length+1):n)};
+  const btn=(icon,text,on,f,more='')=>`<button class="pb ${on?'on':''} ${more}" data-act="${act(f)}" ${more=='round'?`aria-label="${esc(text)}"`:''} aria-pressed="${!!on}"><ha-icon icon="${icon}"></ha-icon>${more=='round'?'':`<span>${esc(text)}</span>`}</button>`;
+  const go=(icon,text,f,off)=>`<button class="pb round" data-act="${act(f)}" aria-label="${esc(text)}" ${off?'disabled':''}><ha-icon icon="${icon}"></ha-icon></button>`;
+  const slide=(name,v,f,min=0,step=1)=>`<label class="ps"><span>${name}</span><input type="range" min="${min}" max="100" step="${step}" value="${Math.round(v)}" data-slide="${act(f)}" aria-label="${name}"><output>${Math.round(v)}%</output></label>`;
+  const box=(id,name,word,inner)=>`<section class="pbox ${dead(id)?'gone':''}"><div class="ph"><b>${esc(name)}</b><span>${esc(dead(id)?'Offline':word)}</span><button class="info" data-act="${act(()=>this._more(id))}" aria-label="${esc(name)} details"><ha-icon icon="mdi:dots-vertical"></ha-icon></button></div>${dead(id)?'':inner}</section>`;
+  const out=[];
+  /* Lights: a group is shown as the lights in it. */
+  const lights=[...new Set(list(o.light).flatMap(i=>{const m=list(s(i)?.attributes.entity_id).filter(s);return m.length?m:[i]}))],lit=lights.filter(i=>s(i)?.state=='on');
+  const light=(ids,on)=>{ids=ids.filter(i=>!dead(i));if(ids.length)this._call('homeassistant',on?'turn_on':'turn_off',{entity_id:ids},{state:on?'on':'off'},{retry:true})};
+  if(lights.length){
+   const one=i=>{const on=s(i)?.state=='on',dims=list(s(i)?.attributes.supported_color_modes).some(m=>m!='onoff');
+    return `<div class="pl ${dead(i)?'gone':''}">${btn(on?'mdi:lightbulb-on':'mdi:lightbulb-outline',lights.length>1?label(i):'Light',on,()=>dead(i)?this._more(i):light([i],!on))}${dims&&on?slide('Brightness',(s(i).attributes.brightness||255)/2.55,v=>this._call('light','turn_on',{entity_id:i,brightness_pct:v},{state:'on',attributes:{brightness:Math.round(v*2.55)}}),1):''}</div>`};
+   out.push(`<section class="pbox ${lights.length>1?'wide':''}"><div class="ph"><b>Lights</b><span>${lit.length?(lights.length>1?`${lit.length} of ${lights.length} on`:'On'):'Off'}</span>${lights.length>1?`<button class="ptext" data-act="${act(()=>light(lights,!lit.length))}">${lit.length?'Turn all off':'Turn all on'}</button>`:''}</div><div class="pgrid">${lights.map(one).join('')}</div></section>`);
+  }
+  for(const i of list(o.ac)){
+   if(!i.startsWith('climate.')){const on=s(i)?.state=='on';out.push(box(i,'AC',on?'On':'Off',btn('mdi:power',on?'On':'Off',on,()=>this._switch('ac',i,P.k))));continue}
+   const a=s(i)?.attributes||{},m=s(i)?.state,t=a.temperature,step=a.target_temp_step||1,set=by=>{
+    const now=this._s(i).attributes.temperature,to=Math.min(a.max_temp??35,Math.max(a.min_temp??7,Math.round((now+by*step)*10)/10));this._hope([i],{attributes:{temperature:to}},15000);
+    /* Wait for the last tap, so several taps send one command. */
+    clearTimeout(this._tt);this._tt=setTimeout(()=>this._call('climate','set_temperature',{entity_id:i,temperature:to},{attributes:{temperature:to}},{ms:15000}),700)};
+   const M={off:['Off','mdi:power'],cool:['Cool','mdi:snowflake'],heat:['Heat','mdi:fire'],dry:['Dry','mdi:water-percent'],fan_only:['Fan','mdi:fan'],auto:['Auto','mdi:thermostat-auto'],heat_cool:['Auto','mdi:thermostat-auto']};
+   const fm=list(a.fan_modes);
+   out.push(box(i,'AC',(M[m]?.[0]||nice(m||''))+(a.current_temperature!=null?` · room ${Math.round(a.current_temperature)}°`:''),
+    (t!=null?`<div class="dial ${m=="off"?"faint":""}">${go('mdi:minus','Cooler',()=>set(-1))}<strong>${t}°</strong>${go('mdi:plus','Warmer',()=>set(1))}</div>`:'')
+    +`<div class="chips">${list(a.hvac_modes).map(x=>btn(M[x]?.[1]||'mdi:thermostat',M[x]?.[0]||nice(x),m==x,()=>this._call('climate','set_hvac_mode',{entity_id:i,hvac_mode:x},{state:x},{ms:15000}))).join('')}</div>`
+    +(fm.length>1&&fm.length<7?`<div class="sub">Fan speed</div><div class="chips small">${fm.map(x=>btn('mdi:fan',nice(x),a.fan_mode==x,()=>this._call('climate','set_fan_mode',{entity_id:i,fan_mode:x},{attributes:{fan_mode:x}},{ms:15000}))).join('')}</div>`:'')));
+  }
+  for(const [t,name,icon] of [['fan','Fan','mdi:fan'],['purifier','Air purifier','mdi:air-purifier']])for(const i of list(o[t])){
+   const a=s(i)?.attributes||{},on=s(i)?.state=='on',pre=list(a.preset_modes),real=i.startsWith('fan.');
+   out.push(box(i,name,on?(real&&has(i,1)&&a.percentage?`On · ${Math.round(a.percentage)}%`:'On'):'Off',
+    btn(icon,on?'Turn off':'Turn on',on,()=>this._tap(t,i,P.k),'big')
+    +(real&&has(i,1)?slide('Speed',on?a.percentage||0:0,v=>v?this._call('fan','set_percentage',{entity_id:i,percentage:v},{state:'on',attributes:{percentage:v}}):this._call('fan','turn_off',{entity_id:i},{state:'off'})):'')
+    +(real&&has(i,8)&&pre.length&&pre.length<7?`<div class="chips small">${pre.map(x=>btn('mdi:tune-variant',nice(x),on&&a.preset_mode==x,()=>this._call('fan','set_preset_mode',{entity_id:i,preset_mode:x},{state:'on',attributes:{preset_mode:x}}))).join('')}</div>`:'')));
+  }
+  const tvs=list(o.tv),sp=[...new Set([...list(o.speaker),...list(o.music)])].filter(i=>!tvs.includes(i)&&s(i));
+  for(const i of [...tvs,...sp]){
+   const tv=tvs.includes(i),x=s(i),st=x?.state,a=x?.attributes||{},on=tv?!['off','standby'].includes(st):st=='playing',can=tv?has(i,on?256:128):on?has(i,1|4096):['paused','idle','standby','on'].includes(st)?has(i,16384):has(i,128);
+   const flip=()=>tv?this._call('media_player',on?'turn_off':'turn_on',{entity_id:i},{state:on?'off':'on'},{ms:12000})
+    :on?this._call('media_player',has(i,1)?'media_pause':'media_stop',{entity_id:i},{state:'paused'})
+    :st=='off'?this._call('media_player','turn_on',{entity_id:i},{state:'idle'}):this._call('media_player','media_play',{entity_id:i},st=='paused'?{state:'playing'}:null);
+   out.push(box(i,tv?'TV':label(i),[nice(st||''),a.media_title].filter(Boolean).join(' · '),
+    (can?btn(tv||st=='off'?'mdi:power':on?'mdi:pause':'mdi:play',tv?(on?'Turn off':'Turn on'):st=='off'?'Turn on':on?'Pause':'Play',on,flip,'big'):'')
+    +(has(i,4)&&a.volume_level!=null&&st!='off'?slide('Volume',a.volume_level*100,v=>this._call('media_player','volume_set',{entity_id:i,volume_level:v/100},{attributes:{volume_level:v/100}})):'')));
+  }
+  for(const i of list(o.vacuum)){
+   const st=s(i)?.state,run=v=>()=>this._call('vacuum',v,{entity_id:i});
+   out.push(box(i,'Robot vacuum',nice(st||''),`<div class="chips">${st=='cleaning'?(has(i,4)?btn('mdi:pause','Pause',0,run('pause')):''):btn('mdi:play','Start',0,run('start'))}${st!='docked'&&has(i,16)?btn('mdi:home-import-outline','Dock',0,run('return_to_base')):''}</div>`));
+  }
+  if(list(o.camera).length)out.push(`<section class="pbox"><div class="ph"><b>Cameras</b></div>${btn('mdi:cctv',list(o.camera).length>1?'See cameras':'See camera',0,()=>{const k=P.k;this._closeRoom();this._cams(k)},'big')}</section>`);
+  const read=[['temperature','°'],['humidity','%'],['pm25','']].map(([t,u])=>{const v=parseFloat(s(list(o[t])[0])?.state);return isNaN(v)?'':`<button data-act="${act(()=>this._more(list(o[t])[0]))}">${t=='pm25'?'PM2.5 ':''}${Math.round(v)}${u}</button>`}).join('');
+  P.acts=acts;const html=read+out.join('');if(html===P.html)return;P.html=html;
+  /* Keep the keyboard focus and scroll position when the controls are redrawn. */
+  const body=P.d.querySelector('.pbody'),rd=P.d.querySelector('.read'),f=this.shadowRoot.activeElement,all=()=>[...P.d.querySelectorAll('button,input')],at=f&&P.d.contains(f)?all().indexOf(f):-1;
+  rd.innerHTML=read;body.innerHTML=out.join('');if(at>0)all()[at]?.focus({preventScroll:true});
  }
  /* One camera opens straight away; several open as a grid of still pictures that refresh. */
  _cams(k){
@@ -501,6 +631,7 @@ class IllustratedHomeCard extends HTMLElement{
    }
    e.querySelectorAll('.btn').forEach(b=>{const ids=b.dataset.e.split(','),x=ids.every(na),A=ids.some(i=>!na(i)&&!['off','docked','idle','standby'].includes(this._s(i).state));b.classList.toggle('on',A);b.classList.toggle('na',x);if(TOGGLE.includes(b.dataset.t))b.setAttribute('aria-pressed',A)});
   });
+  this._drawPage();
  }
  async _hist(){
   const id=this._r?.history_sensor;if(!this._h||!id)return;

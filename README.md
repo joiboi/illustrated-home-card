@@ -15,7 +15,7 @@
 
 </div>
 
-The original idea and design are by [u/spsneo on Reddit](https://www.reddit.com/r/homeassistant/comments/1yy52vm/dashboard_on_my_wall_panel_made_in_collaboration/). See [Credits](#credits).
+The original idea and design are by [u/spsneo on Reddit](https://www.reddit.com/r/homeassistant/comments/1yy52vm/dashboard_on_my_wall_panel_made_in_collaboration/). They now publish their own card, [Picturebook Card](https://github.com/spsneo/ha-picturebook-card). See [Credits](#credits).
 
 ## What you get
 
@@ -25,6 +25,7 @@ The original idea and design are by [u/spsneo on Reddit](https://www.reddit.com/
 | **Only the devices you have** | Lamps, fans, ACs, TVs, speakers, air purifiers, cameras and the robot's dock appear when a room has one |
 | **Live details** | Lights glow, fans spin, the AC blows, music notes float, a person sits down when there's motion and the robot sets off to clean |
 | **Controls** | Tap a drawn lamp, fan, AC, purifier, TV or speaker to switch it, or use the buttons. "All off" needs a second tap |
+| **Room pages** | Tap a room's background for every light, AC temperature, fan speed and volume |
 | **Sky and weather** | Day, dusk and night follow the sun, and it rains outside when your weather says so |
 | **Cameras** | Tap the entrance, balcony or garden to see its cameras |
 | **Solar and battery** *(optional)* | Solar, grid and battery level at the top |
@@ -121,7 +122,7 @@ The drawings, code and guides were made with [Claude](https://claude.com/claude-
 
 ## Credits
 
-Inspired by ["Dashboard on my wall panel - made in collaboration with Claude"](https://www.reddit.com/r/homeassistant/comments/1yy52vm/dashboard_on_my_wall_panel_made_in_collaboration/) by u/spsneo in r/homeassistant. The layout, look and moving details follow that design. The drawings and code here were written separately, with Claude, and this project isn't affiliated with u/spsneo. Icons in the demo are from [Material Design Icons](https://pictogrammers.com/library/mdi/) (Apache 2.0).
+Inspired by ["Dashboard on my wall panel - made in collaboration with Claude"](https://www.reddit.com/r/homeassistant/comments/1yy52vm/dashboard_on_my_wall_panel_made_in_collaboration/) by u/spsneo in r/homeassistant. The idea of a page for each room, and of showing a tap's result at once, comes from their [Picturebook Card](https://github.com/spsneo/ha-picturebook-card). The layout, look and moving details follow that design. The drawings and code here were written separately, with Claude, and this project isn't affiliated with u/spsneo. Icons in the demo are from [Material Design Icons](https://pictogrammers.com/library/mdi/) (Apache 2.0).
 
 ## License
 

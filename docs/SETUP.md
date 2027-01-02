@@ -4,6 +4,7 @@
 
 - [Automatic setup](#automatic-setup)
 - [Tapping the drawings](#tapping-the-drawings)
+- [Room pages](#room-pages)
 - [Cameras](#cameras)
 - [Solar and battery](#solar-and-battery)
 - [Manual setup](#manual-setup)
@@ -55,6 +56,12 @@ Tap a device in the picture to switch it. Hold it to open its details.
 | Camera | Opens the room's cameras |
 
 If a device can't do that, or is unavailable, its details open instead. Many TVs can't be switched on once they are off the network. The buttons work as before: light, fan and purifier buttons switch, and the others open controls.
+
+## Room pages
+
+Tap a room's background to open its page. It shows each light with its brightness, the AC's temperature and modes, fan and purifier speeds, TV and speaker volume, and the robot's start and dock buttons. A control appears only if the device supports it. Close the page with the back button, Escape or a tap outside it. In an entrance, balcony or garden with cameras, tap the floor or the top of the room instead, because tapping the drawing opens the cameras.
+
+The card shows the result of a tap at once. If Home Assistant doesn't confirm it within a few seconds, the real state comes back. Lights that don't respond get the command once more.
 
 ## Cameras
 
