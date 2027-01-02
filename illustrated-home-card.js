@@ -1,6 +1,6 @@
 /* Illustrated Home Card: rooms drawn as a doll's house, driven by live Home Assistant states. */
 (()=>{
-const VERSION='1.6.0-preview';
+const VERSION='1.6.0';
 const R=(x,y,w,h,f,rx=0,o='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${f}" ${o}/>`;
 const C=(x,y,r,f,o='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${o}/>`;
 const P=(d,f,o='')=>`<path d="${d}" fill="${f}" ${o}/>`;

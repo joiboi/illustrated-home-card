@@ -5,7 +5,7 @@
 **A Home Assistant dashboard card that draws your home as a doll's house. Lamps glow, fans spin, the TV lights up, the front door opens and the sky follows the sun, all from your live devices.**
 
 [![Home Assistant](https://img.shields.io/badge/Home%20Assistant-dashboard%20card-41BDF5?logo=homeassistant&logoColor=white)](https://www.home-assistant.io/)
-[![HACS](https://img.shields.io/badge/HACS-custom%20repository-41BDF5)](#quick-start)
+[![Marketplace and HACS](https://img.shields.io/badge/Marketplace%20%2F%20HACS-custom%20repository-41BDF5)](#install)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Built with Claude](https://img.shields.io/badge/built%20with-Claude-D97757?logo=anthropic&logoColor=white)](#built-with-claude)
 
@@ -62,13 +62,25 @@ flowchart LR
 
 Add, remove or move a device in Home Assistant and the drawing follows. You can correct anything it gets wrong, or list every room yourself.
 
-## Quick start
+## Install
+
+**Home Assistant 2026.11 or later.** You need to be an administrator, and the Marketplace asks you to connect a GitHub account.
+
+1. Go to **Settings > Marketplace**.
+2. Select **Add from link**, enter `https://github.com/joiboi/illustrated-home-card` and select **Add**. If it asks for a type, choose the dashboard one.
+3. Open **Illustrated Home Card** in the list and install it.
+4. If Home Assistant asks for a restart, restart it. Then reload the browser.
+
+[![Open this repository in the Marketplace of your Home Assistant.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=joiboi&repository=illustrated-home-card&category=plugin)
+
+**Before Home Assistant 2026.11, with HACS.** In HACS, open the menu with the three dots, select **Custom repositories**, and add the same address with the type **Dashboard**. Then download the card and reload the browser.
+
+**By hand.** Copy `illustrated-home-card.js` to `/config/www/`. In **Settings > Dashboards**, open the menu with the three dots, select **Resources**, and add `/local/illustrated-home-card.js?v=1` as a JavaScript module. If the `www` folder is new, restart Home Assistant. To update, replace the file and raise the number after `?v=` so browsers load the new one.
+
+## Use
 
 1. **Give your devices areas** in **Settings > Areas**. The card builds the rooms from these.
-2. **Install the card,** either way:
-   - **HACS:** add this repository as a custom repository of type *Dashboard*, then download it.
-   - **By hand:** copy `illustrated-home-card.js` to `/config/www/`. In **Settings > Dashboards > Resources**, add `/local/illustrated-home-card.js?v=1` as a JavaScript module.
-3. **Add it to a dashboard.** It looks best alone in a `panel` view:
+2. **Add the card to a dashboard.** It looks best alone in a `panel` view:
 
    ```yaml
    type: custom:illustrated-home-card
@@ -89,8 +101,6 @@ rooms:
     name: Den
   garage: false           # hide this room
 ```
-
-**Updating by hand:** replace the file, then raise the number after `?v=` so browsers load the new one.
 
 **Every option is in [docs/SETUP.md](docs/SETUP.md).** If something looks wrong, try [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md).
 
@@ -113,7 +123,7 @@ images/                    the pictures on this page
 ## Good to know
 
 - Area names are matched in English. Other rooms get a plain drawing, which you can change with `scene`.
-- The card has been run in two homes, installed by hand. The HACS route hasn't been tested yet.
+- The card has been run in two homes, installed by hand. Installing through the Marketplace or HACS hasn't been tested yet.
 - Your settings stay in your Home Assistant dashboard. Remove names, addresses and entity IDs you'd rather keep private before sharing them or a screenshot.
 
 ## Built with Claude

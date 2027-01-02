@@ -4,7 +4,7 @@
 
 | What you see | What to check |
 | --- | --- |
-| "Custom element doesn't exist" | The resource is missing or its path is wrong. Check **Settings > Dashboards > Resources**, then reload the page. |
+| "Custom element doesn't exist" | The resource is missing or its path is wrong. Check **Settings > Dashboards > Resources**, then reload the page. If you installed through the Marketplace or HACS, check that the download finished. |
 | The old version after an update | Browsers keep `/local/` files for a long time. Raise the number after `?v=` in the resource, then reload. The browser console shows the version that is running. |
 | A room is missing | The area needs at least one device the card can show, and the device must be assigned to that area. If you set `layout`, add the room there too. |
 | A room has the wrong drawing | Set `scene` for it. Area names are matched in English only. |
